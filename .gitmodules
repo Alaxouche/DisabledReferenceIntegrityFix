@@ -1,5 +1,5 @@
 [submodule "extern/commonlibsse-ng"]
-	path = extern/commonlibsse-ng
+	path = lib/commonlibsse-ng
 	url = https://github.com/alandtse/CommonLibVR.git
 	branch = ng
 [submodule "extern/ClibUtil"]
