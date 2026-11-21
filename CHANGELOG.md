@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 ### Fixed
 - **Interior dungeons built below -30000 are no longer disabled** (bug report
@@ -24,6 +24,12 @@
   references that are initially disabled on purpose (quest items, favor rewards).
   Only an override from a third-party plugin now triggers the initially-disabled
   rule.
+
+- **The log settings work again.** `SKSE::Init()` was called with CommonLib's
+  default options, which create a second logger on the same file name: the log was
+  truncated right after start-up (losing the `[CONFIG]` lines, the INI path and any
+  INI parse warning), and `enable_logging` / `log_level` were ignored for the rest
+  of the session (always on, always info).
 
 ### Added
 - **Load-order-independent exclusions:** `excludeform = Plugin.esp|0x123456`.

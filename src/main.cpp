@@ -33,7 +33,10 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 			cfg.patchInterior, cfg.patchExterior);
 	}
 
-	SKSE::Init(a_skse);
+	// log = false: CommonLib would otherwise create its own logger on the same
+	// file name, truncating everything SetupLog() already wrote (config, INI
+	// path, parse warnings) and ignoring enable_logging / log_level.
+	SKSE::Init(a_skse, { .log = false });
 	InstallRuntimeHooks();
 
 	if (cfg.enableLogging) {
