@@ -7,8 +7,7 @@
 
 using namespace DisabledReferenceIntegrityFix;
 
-extern "C" [[maybe_unused]] __declspec(dllexport) bool SKSEAPI
-SKSEPlugin_Load(const SKSE::LoadInterface* a_skse)
+SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 {
 	const RuntimeConfig cfg = LoadRuntimeConfig();
 	ApplyConfig(cfg);

@@ -19,14 +19,16 @@ namespace
 void SetupLog(bool enableLogging, int logLevel)
 {
 	std::vector<spdlog::sink_ptr> sinks;
-	sinks.reserve(2); 
+	sinks.reserve(2);
 	spdlog::level::level_enum lvl = spdlog::level::off;
+	std::string logPath;
 
 	if (enableLogging) {
 		auto logDir = logger::log_directory();
 		if (logDir) {
 			*logDir /= "DisabledReferenceIntegrityFix.log";
-			sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(logDir->string(), true));
+			logPath = logDir->string();
+			sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(logPath, true));
 		} else {
 			sinks.push_back(std::make_shared<spdlog::sinks::null_sink_mt>());
 		}
@@ -46,4 +48,8 @@ void SetupLog(bool enableLogging, int logLevel)
 	spdlog::set_default_logger(combinedLogger);
 	spdlog::set_level(lvl);
 	spdlog::set_pattern("%Y-%m-%d %H:%M:%S.%e [%^%l%$] %v");
+
+	// "Where is the log?" is the most asked support question on the mod page.
+	if (!logPath.empty())
+		spdlog::info("[LOG] Writing to: {}", logPath);
 }

@@ -38,8 +38,8 @@
         ["rapidcsv v8.92#f56260b5"] = {
             repo = {
                 branch = "master",
-                commit = "b9256335e0b6e70808e23dfe71627d8a4dcc0abf",
-                url = "https://github.com/xmake-io/xmake-repo.git"
+                commit = "e3180f3c56182ce55e1f90082a653d3a2474fef1",
+                url = "https://gitlab.com/tboox/xmake-repo.git"
             },
             version = "v8.92"
         },

@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <shared_mutex>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -70,6 +71,21 @@ namespace DisabledReferenceIntegrityFix
 	extern HookStats                                       g_hook_stats;
 	extern std::unordered_set<RE::FormID>                  g_processed_cells;
 	extern std::unordered_map<RE::FormID, WorldspaceStats> g_worldspace_stats;
+
+	// Records that a reference's *plugin record* is initially disabled (or that the
+	// early hook disabled it). Called from InitItemImpl, i.e. before the savegame's
+	// change forms are applied, so the flag seen there is the record's, not a state
+	// a script set during play. Thread-safe.
+	void NoteRecordDisabled(RE::FormID a_refID);
+
+	// True when NoteRecordDisabled() was called for this reference. Lets the
+	// runtime pass tell "a mod disabled this in its plugin" apart from "a script
+	// disabled this during play", which the runtime flag alone cannot do.
+	bool WasRecordDisabled(RE::FormID a_refID);
+
+	// Clears per-scan counters and the processed-cell cache while keeping the
+	// session-wide fallback counters.
+	void ResetScanState();
 
 	void AttachPlayerEnableParentOpposite(RE::TESObjectREFR* ref);
 

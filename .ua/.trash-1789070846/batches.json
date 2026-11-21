@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 22,
+  "totalBatches": 5,
+  "exportsByPath": {
+    ".gitmodules": [],
+    "src/config.cpp": [
+      "GetThisModulePath",
+      "TrimView",
+      "ToLower",
+      "ParseBool",
+      "LoadRuntimeConfig",
+      "ApplyConfig"
+    ],
+    "src/config.h": [
+      "RuntimeConfig"
+    ],
+    "src/events.cpp": [
+      "ProcessEvent",
+      "MessageHandler"
+    ],
+    "src/events.h": [
+      "ProcessEvent",
+      "CellFullyLoadedEventHandler"
+    ],
+    "src/hooks.cpp": [
+      "IsExcludedFast",
+      "ShouldPatchCell",
+      "PrepareReferenceForEarlyLoad",
+      "Install",
+      "TESObjectREFR_Load3DHook",
+      "Install",
+      "TESObjectREFR_InitItemImplHook",
+      "InstallRuntimeHooks"
+    ],
+    "src/hooks.h": [],
+    "src/logger.cpp": [
+      "ToLevel",
+      "SetupLog"
+    ],
+    "src/logger.h": [],
+    "src/main.cpp": [],
+    "src/patcher.cpp": [
+      "FormatHookInstrumentation",
+      "IsExcludedByConfig",
+      "GetRefLocation",
+      "SetRefLocation",
+      "FixDeletedReference",
+      "FixReferenceZ",
+      "FixNavmeshVertices",
+      "AttachPlayerEnableParentOpposite",
+      "LogRefFix",
+      "FixCellReferences",
+      "FixCellNavmeshesOnly",
+      "FixAllLoadedCells",
+      "LogHookInstrumentation",
+      "MaybeLogHookInstrumentation"
+    ],
+    "src/patcher.h": [
+      "Stats",
+      "HookStats",
+      "WorldspaceStats"
+    ],
+    "src/pch.h": [],
+    "src/plugin.h": [
+      "PluginInfo"
+    ],
+    "src/utils.h": [
+      "IsMarkerBase",
+      "IsModExcludedByName",
+      "IsFormFromExcludedMod",
+      "IsOverriddenByLaterPlugin",
+      "IsHardcodedExcludedRef"
+    ],
+    "xmake.lua": []
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "src/config.h",
+          "language": "c",
+          "sizeLines": 66,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/hooks.cpp",
+          "language": "cpp",
+          "sizeLines": 229,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/patcher.cpp",
+          "language": "cpp",
+          "sizeLines": 486,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/patcher.h",
+          "language": "c",
+          "sizeLines": 87,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/utils.h",
+          "language": "c",
+          "sizeLines": 79,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/config.h": [],
+        "src/hooks.cpp": [
+          "src/config.h",
+          "src/hooks.h",
+          "src/patcher.h",
+          "src/pch.h",
+          "src/utils.h"
+        ],
+        "src/patcher.cpp": [
+          "src/config.h",
+          "src/patcher.h",
+          "src/pch.h",
+          "src/utils.h"
+        ],
+        "src/patcher.h": [],
+        "src/utils.h": [
+          "src/config.h"
+        ]
+      },
+      "neighborMap": {
+        "src/config.h": [
+          {
+            "path": "src/config.cpp",
+            "batchIndex": 2,
+            "symbols": [
+              "GetThisModulePath",
+              "TrimView",
+              "ToLower",
+              "ParseBool",
+              "LoadRuntimeConfig",
+              "ApplyConfig"
+            ]
+          },
+          {
+            "path": "src/events.cpp",
+            "batchIndex": 5,
+            "symbols": [
+              "ProcessEvent",
+              "MessageHandler"
+            ]
+          },
+          {
+            "path": "src/main.cpp",
+            "batchIndex": 3,
+            "symbols": []
+          }
+        ],
+        "src/hooks.cpp": [
+          {
+            "path": "src/hooks.h",
+            "batchIndex": 3,
+            "symbols": []
+          },
+          {
+            "path": "src/pch.h",
+            "batchIndex": 2,
+            "symbols": []
+          }
+        ],
+        "src/patcher.cpp": [
+          {
+            "path": "src/pch.h",
+            "batchIndex": 2,
+            "symbols": []
+          }
+        ],
+        "src/patcher.h": [
+          {
+            "path": "src/events.cpp",
+            "batchIndex": 5,
+            "symbols": [
+              "ProcessEvent",
+              "MessageHandler"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "src/config.cpp",
+          "language": "cpp",
+          "sizeLines": 218,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/logger.cpp",
+          "language": "cpp",
+          "sizeLines": 49,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/logger.h",
+          "language": "c",
+          "sizeLines": 3,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/pch.h",
+          "language": "c",
+          "sizeLines": 28,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/config.cpp": [
+          "src/config.h",
+          "src/pch.h"
+        ],
+        "src/logger.cpp": [
+          "src/logger.h",
+          "src/pch.h"
+        ],
+        "src/logger.h": [],
+        "src/pch.h": []
+      },
+      "neighborMap": {
+        "src/config.cpp": [
+          {
+            "path": "src/config.h",
+            "batchIndex": 1,
+            "symbols": [
+              "RuntimeConfig"
+            ]
+          }
+        ],
+        "src/logger.h": [
+          {
+            "path": "src/main.cpp",
+            "batchIndex": 3,
+            "symbols": []
+          }
+        ],
+        "src/pch.h": [
+          {
+            "path": "src/events.cpp",
+            "batchIndex": 5,
+            "symbols": [
+              "ProcessEvent",
+              "MessageHandler"
+            ]
+          },
+          {
+            "path": "src/hooks.cpp",
+            "batchIndex": 1,
+            "symbols": [
+              "IsExcludedFast",
+              "ShouldPatchCell",
+              "PrepareReferenceForEarlyLoad",
+              "Install",
+              "TESObjectREFR_Load3DHook",
+              "Install",
+              "TESObjectREFR_InitItemImplHook",
+              "InstallRuntimeHooks"
+            ]
+          },
+          {
+            "path": "src/main.cpp",
+            "batchIndex": 3,
+            "symbols": []
+          },
+          {
+            "path": "src/patcher.cpp",
+            "batchIndex": 1,
+            "symbols": [
+              "FormatHookInstrumentation",
+              "IsExcludedByConfig",
+              "GetRefLocation",
+              "SetRefLocation",
+              "FixDeletedReference",
+              "FixReferenceZ",
+              "FixNavmeshVertices",
+              "AttachPlayerEnableParentOpposite",
+              "LogRefFix",
+              "FixCellReferences",
+              "FixCellNavmeshesOnly",
+              "FixAllLoadedCells",
+              "LogHookInstrumentation",
+              "MaybeLogHookInstrumentation"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "src/hooks.h",
+          "language": "c",
+          "sizeLines": 6,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/main.cpp",
+          "language": "cpp",
+          "sizeLines": 68,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/plugin.h",
+          "language": "c",
+          "sizeLines": 15,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/hooks.h": [],
+        "src/main.cpp": [
+          "src/config.h",
+          "src/events.h",
+          "src/hooks.h",
+          "src/logger.h",
+          "src/pch.h",
+          "src/plugin.h"
+        ],
+        "src/plugin.h": []
+      },
+      "neighborMap": {
+        "src/hooks.h": [
+          {
+            "path": "src/hooks.cpp",
+            "batchIndex": 1,
+            "symbols": [
+              "IsExcludedFast",
+              "ShouldPatchCell",
+              "PrepareReferenceForEarlyLoad",
+              "Install",
+              "TESObjectREFR_Load3DHook",
+              "Install",
+              "TESObjectREFR_InitItemImplHook",
+              "InstallRuntimeHooks"
+            ]
+          }
+        ],
+        "src/main.cpp": [
+          {
+            "path": "src/config.h",
+            "batchIndex": 1,
+            "symbols": [
+              "RuntimeConfig"
+            ]
+          },
+          {
+            "path": "src/events.h",
+            "batchIndex": 5,
+            "symbols": [
+              "ProcessEvent",
+              "CellFullyLoadedEventHandler"
+            ]
+          },
+          {
+            "path": "src/logger.h",
+            "batchIndex": 2,
+            "symbols": []
+          },
+          {
+            "path": "src/pch.h",
+            "batchIndex": 2,
+            "symbols": []
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "language": "markdown",
+          "sizeLines": 90,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "DisabledReferenceIntegrityFix.ini",
+          "language": "config",
+          "sizeLines": 88,
+          "fileCategory": "config"
+        },
+        {
+          "path": "EXCEPTIONS.txt",
+          "language": "txt",
+          "sizeLines": 36,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "LICENSE.txt",
+          "language": "txt",
+          "sizeLines": 674,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "sizeLines": 50,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        "CHANGELOG.md": [],
+        "DisabledReferenceIntegrityFix.ini": [],
+        "EXCEPTIONS.txt": [],
+        "LICENSE.txt": [],
+        "README.md": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 5,
+      "files": [
+        {
+          "path": ".gitmodules",
+          "language": "unknown",
+          "sizeLines": 10,
+          "fileCategory": "code"
+        },
+        {
+          "path": ".ua/config.json",
+          "language": "json",
+          "sizeLines": 3,
+          "fileCategory": "config"
+        },
+        {
+          "path": "src/events.cpp",
+          "language": "cpp",
+          "sizeLines": 110,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/events.h",
+          "language": "c",
+          "sizeLines": 17,
+          "fileCategory": "code"
+        },
+        {
+          "path": "xmake.lua",
+          "language": "lua",
+          "sizeLines": 90,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".gitmodules": [],
+        ".ua/config.json": [],
+        "src/events.cpp": [
+          "src/config.h",
+          "src/events.h",
+          "src/patcher.h",
+          "src/pch.h"
+        ],
+        "src/events.h": [],
+        "xmake.lua": []
+      },
+      "neighborMap": {
+        "src/events.cpp": [
+          {
+            "path": "src/config.h",
+            "batchIndex": 1,
+            "symbols": [
+              "RuntimeConfig"
+            ]
+          },
+          {
+            "path": "src/patcher.h",
+            "batchIndex": 1,
+            "symbols": [
+              "Stats",
+              "HookStats",
+              "WorldspaceStats"
+            ]
+          },
+          {
+            "path": "src/pch.h",
+            "batchIndex": 2,
+            "symbols": []
+          }
+        ],
+        "src/events.h": [
+          {
+            "path": "src/main.cpp",
+            "batchIndex": 3,
+            "symbols": []
+          }
+        ]
+      }
+    }
+  ]
+}

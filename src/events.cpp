@@ -42,6 +42,51 @@ namespace DisabledReferenceIntegrityFix
 		return &singleton;
 	}
 
+	namespace
+	{
+		std::string ToLowerCopy(std::string_view a_text)
+		{
+			std::string out(a_text);
+			for (auto& c : out)
+				c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+			return out;
+		}
+
+		void InspectLoadedFile(const RE::TESFile* a_file)
+		{
+			if (!a_file) return;
+			const auto name  = a_file->GetFilename();
+			const auto lower = ToLowerCopy(name);
+
+			if (lower.find("zfloor") != std::string::npos ||
+				lower.find("z-floor") != std::string::npos ||
+				lower.find("z floor") != std::string::npos) {
+				logger::info("[compat] '{}' looks like a Z-Floor patch. It fixes the same records ahead of time; "
+				             "running both is harmless, this plugin will simply find less to do.", name);
+			} else if (lower == "synthesis.esp") {
+				logger::info("[compat] Synthesis.esp is loaded. If your Synthesis run includes the Z-Floor patcher, "
+				             "both fix the same records; running both is harmless.");
+			}
+		}
+	}
+
+	void LogOverlappingPatches()
+	{
+		if (!ENABLE_LOGGING) return;
+		auto* dh = RE::TESDataHandler::GetSingleton();
+		if (!dh) return;
+
+		const auto* mods = dh->GetLoadedMods();
+		const auto  modCount = dh->GetLoadedModCount();
+		for (std::uint32_t i = 0; mods && i < modCount; ++i)
+			InspectLoadedFile(mods[i]);
+
+		const auto* lightMods = dh->GetLoadedLightMods();
+		const auto  lightCount = dh->GetLoadedLightModCount();
+		for (std::uint32_t i = 0; lightMods && i < lightCount; ++i)
+			InspectLoadedFile(lightMods[i]);
+	}
+
 	void MessageHandler(SKSE::MessagingInterface::Message* a_message)
 	{
 		if (!a_message) {
@@ -61,6 +106,9 @@ namespace DisabledReferenceIntegrityFix
 
 			LogHookInstrumentation("data-loaded");
 
+			ResolvePluginFormExclusions();
+			LogOverlappingPatches();
+
 			if (AUTO_FIX_ON_CELL_LOAD || FIX_NAVMESHES) {
 				auto* src = RE::ScriptEventSourceHolder::GetSingleton();
 				if (src) {
@@ -74,11 +122,12 @@ namespace DisabledReferenceIntegrityFix
 				}
 			}
 
-			if (!EARLY_FIX_ON_LOAD3D) {
-				if (ENABLE_LOGGING)
-					logger::info("[Disabled Reference Integrity Fix] Hook-disabled fallback: scanning loaded cells at data-loaded");
-				FixAllLoadedCells();
-				LogHookInstrumentation("data-loaded-fallback-scan");
+			// No cell is loaded at the main menu, so there is nothing to scan here.
+			// With the hooks off, the save-load / new-game scan and the cell-load
+			// pass do all of the work.
+			if (!EARLY_FIX_ON_LOAD3D && ENABLE_LOGGING) {
+				logger::info("[Disabled Reference Integrity Fix] Early hooks disabled: fixes run on save load and cell load only");
+				logger::info("[Disabled Reference Integrity Fix] Without the hooks, plugin-level 'initially disabled' state is unknown, so the init-disabled rule is skipped at runtime");
 			}
 			break;
 
@@ -95,9 +144,7 @@ namespace DisabledReferenceIntegrityFix
 			break;
 
 		case SKSE::MessagingInterface::kPreLoadGame:
-			g_stats = Stats{};
-			g_processed_cells.clear();
-			g_worldspace_stats.clear();
+			ResetScanState();
 			if (ENABLE_LOGGING) logger::info("[Disabled Reference Integrity Fix] Pre-load: caches reset");
 			break;
 

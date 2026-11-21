@@ -17,6 +17,12 @@ namespace DisabledReferenceIntegrityFix
 	{
 		std::atomic<uint64_t> g_last_hook_log_ms{ 0 };
 
+		// FormIDs of references whose plugin record is initially disabled. Filled
+		// from the InitItemImpl hook (loading threads), read on the main thread.
+		// Never cleared: a record's flags do not change between save loads.
+		std::shared_mutex              g_record_disabled_lock;
+		std::unordered_set<RE::FormID> g_record_disabled;
+
 		std::string FormatHookInstrumentation(const char* a_reason)
 		{
 			return std::format(
@@ -48,10 +54,10 @@ namespace DisabledReferenceIntegrityFix
 			if (ref->IsPersistent()) return true;
 			if (ref->HasQuestObject()) return true;
 			if (ref->extraList.HasType<RE::ExtraLinkedRef>()) return true;
-			if (EXCLUDED_FORMS.contains(ref->GetFormID())) return true;
+			if (IsFormIDExcluded(ref->GetFormID())) return true;
 			if (IsFormFromExcludedMod(ref)) return true;
 			if (const auto* base = ref->GetBaseObject()) {
-				if (EXCLUDED_FORMS.contains(base->GetFormID())) return true;
+				if (IsFormIDExcluded(base->GetFormID())) return true;
 				if (IsFormFromExcludedMod(base)) return true;
 			}
 			return false;
@@ -88,6 +94,23 @@ namespace DisabledReferenceIntegrityFix
 			}
 		}
 
+		// Disables a live reference through the engine so its 3D and collision are
+		// actually unloaded.
+		//
+		// IsDisabled() and IsInitiallyDisabled() read the same form flag. The old
+		// code set kInitiallyDisabled by hand and *then* tested
+		// `if (!IsDisabled()) Disable();`, so Disable() never ran: the flag said
+		// "disabled" while the already-loaded 3D stayed in the scene until the cell
+		// unloaded. Disable() sets the flag itself, so it must be called first.
+		void DisableLiveReference(RE::TESObjectREFR* ref)
+		{
+			if (!ref) return;
+			if (!ref->IsDisabled()) ref->Disable();
+			// Belt and braces: make sure the flag is set even if the engine refused.
+			if (!ref->IsDisabled())
+				ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
+		}
+
 		RefFixKind FixDeletedReference(RE::TESObjectREFR* ref)
 		{
 			if (!ref || !ref->IsDeleted()) return RefFixKind::None;
@@ -102,7 +125,6 @@ namespace DisabledReferenceIntegrityFix
 			}
 			if (IsMarkerBase(base)) return RefFixKind::None;
 
-			ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
 			ref->formFlags &= ~RE::TESObjectREFR::RecordFlags::kDeleted;
 
 			auto pos = GetRefLocation(ref);
@@ -112,7 +134,8 @@ namespace DisabledReferenceIntegrityFix
 				SetRefLocation(ref, newPos);
 			}
 
-			if (!ref->IsDisabled()) ref->Disable();
+			DisableLiveReference(ref);
+			NoteRecordDisabled(ref->GetFormID());
 			AttachPlayerEnableParentOpposite(ref);
 
 			LogRefFix("DELETED", ref, pos.z, Z_FLOOR, "Recover+InitDisabled+EnableParent");
@@ -126,18 +149,31 @@ namespace DisabledReferenceIntegrityFix
 		{
 			if (!ref || !FIX_REFERENCES) return RefFixKind::None;
 			if (ref->IsDeleted()) return RefFixKind::None;
-			if (IsExcludedByConfig(ref)) return RefFixKind::None;
-			if (ref->extraList.HasType<RE::ExtraEnableStateParent>()) return RefFixKind::None;
 
 			const auto currentPos = GetRefLocation(ref);
 			const float z = currentPos.z;
+
+			// Cheap candidate test first: almost every reference is neither disabled
+			// nor parked below the floor, and the exclusion checks below walk the
+			// extra-data list (under its lock) and the source-file array.
+			//
+			// At runtime the disabled flag also reflects Disable() calls made by
+			// scripts during play. Only a reference whose *plugin record* was
+			// initially disabled is eligible for the init-disabled rule; otherwise a
+			// script-disabled object would be parked at the floor and pinned to the
+			// player, and the script could never enable it again.
+			const bool isDisabled       = ref->IsInitiallyDisabled();
+			const bool initDisCandidate = isDisabled && WasRecordDisabled(ref->GetFormID());
+			const bool belowCandidate   = !isDisabled && IsBelowFloorCandidate(ref->GetParentCell(), z);
+			if (!initDisCandidate && !belowCandidate) return RefFixKind::None;
+
+			if (IsExcludedByConfig(ref)) return RefFixKind::None;
+			if (ref->extraList.HasType<RE::ExtraEnableStateParent>()) return RefFixKind::None;
+
 			auto* base = ref->GetBaseObject();
 
-			const bool canApplyInitDisabledRule = ref->IsInitiallyDisabled() &&
-				!ref->IsPersistent() &&
-				!ref->HasQuestObject();
-
-			if (canApplyInitDisabledRule) {
+			// IsExcludedByConfig already rejects persistent and quest-object refs.
+			if (initDisCandidate) {
 				if (base && !IsMarkerBase(base) && IsOverriddenByLaterPlugin(ref)) {
 					if (std::fabs(z - Z_FLOOR) > Z_EPSILON) {
 						RE::NiPoint3 newPos = currentPos;
@@ -155,23 +191,23 @@ namespace DisabledReferenceIntegrityFix
 				return RefFixKind::None;
 			}
 
-			if (z <= Z_FLOOR && !ref->IsInitiallyDisabled()) {
-				if (!base || IsMarkerBase(base)) return RefFixKind::None;
-				ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
-				if (!ref->IsDisabled()) ref->Disable();
-				AttachPlayerEnableParentOpposite(ref);
-				LogRefFix("BELOW-30K", ref, z, z, "InitDisabled+Disable+EnableParent");
-				g_stats.refs_below_min++;
-				g_stats.total_refs_fixed++;
-				return RefFixKind::BelowMin;
-			}
-
-			return RefFixKind::None;
+			// belowCandidate
+			if (!base || IsMarkerBase(base)) return RefFixKind::None;
+			DisableLiveReference(ref);
+			NoteRecordDisabled(ref->GetFormID());
+			AttachPlayerEnableParentOpposite(ref);
+			LogRefFix("BELOW-30K", ref, z, z, "Disable+EnableParent");
+			g_stats.refs_below_min++;
+			g_stats.total_refs_fixed++;
+			return RefFixKind::BelowMin;
 		}
 
 		uint32_t FixNavmeshVertices(RE::TESObjectCELL* cell)
 		{
 			if (!cell || !FIX_NAVMESHES) return 0;
+			// Interiors have no worldspace floor: a navmesh below -30000 there is a
+			// real, walkable dungeon floor and clamping it would break pathing.
+			if (cell->IsInteriorCell()) return 0;
 
 			auto* navMeshes = cell->GetRuntimeData().navMeshes;
 			if (!navMeshes || navMeshes->navMeshes.empty()) return 0;
@@ -202,6 +238,40 @@ namespace DisabledReferenceIntegrityFix
 			return fixed;
 		}
 
+	}
+
+	void NoteRecordDisabled(RE::FormID a_refID)
+	{
+		{
+			std::shared_lock lock(g_record_disabled_lock);
+			if (g_record_disabled.contains(a_refID)) return;
+		}
+		std::unique_lock lock(g_record_disabled_lock);
+		g_record_disabled.insert(a_refID);
+	}
+
+	bool WasRecordDisabled(RE::FormID a_refID)
+	{
+		std::shared_lock lock(g_record_disabled_lock);
+		return g_record_disabled.contains(a_refID);
+	}
+
+	void ResetScanState()
+	{
+		const auto saved_fallback_cells    = g_stats.fallback_event_cells_fixed;
+		const auto saved_fallback_refs     = g_stats.fallback_event_refs_fixed;
+		const auto saved_fallback_nm_cells = g_stats.fallback_event_navmesh_cells_fixed;
+		const auto saved_fallback_nm_verts = g_stats.fallback_event_navmesh_vertices_fixed;
+
+		g_processed_cells.clear();
+		g_processed_cells.reserve(INITIAL_CELL_CAPACITY);
+		g_worldspace_stats.clear();
+		g_worldspace_stats.reserve(INITIAL_WORLDSPACE_CAPACITY);
+		g_stats = Stats{};
+		g_stats.fallback_event_cells_fixed            = saved_fallback_cells;
+		g_stats.fallback_event_refs_fixed             = saved_fallback_refs;
+		g_stats.fallback_event_navmesh_cells_fixed    = saved_fallback_nm_cells;
+		g_stats.fallback_event_navmesh_vertices_fixed = saved_fallback_nm_verts;
 	}
 
 	void AttachPlayerEnableParentOpposite(RE::TESObjectREFR* ref)
@@ -408,20 +478,7 @@ namespace DisabledReferenceIntegrityFix
 
 	void FixAllLoadedCells()
 	{
-		const auto saved_fallback_cells    = g_stats.fallback_event_cells_fixed;
-		const auto saved_fallback_refs     = g_stats.fallback_event_refs_fixed;
-		const auto saved_fallback_nm_cells = g_stats.fallback_event_navmesh_cells_fixed;
-		const auto saved_fallback_nm_verts = g_stats.fallback_event_navmesh_vertices_fixed;
-
-		g_processed_cells.clear();
-		g_processed_cells.reserve(INITIAL_CELL_CAPACITY);
-		g_worldspace_stats.clear();
-		g_worldspace_stats.reserve(INITIAL_WORLDSPACE_CAPACITY);
-		g_stats = Stats{};
-		g_stats.fallback_event_cells_fixed            = saved_fallback_cells;
-		g_stats.fallback_event_refs_fixed             = saved_fallback_refs;
-		g_stats.fallback_event_navmesh_cells_fixed    = saved_fallback_nm_cells;
-		g_stats.fallback_event_navmesh_vertices_fixed = saved_fallback_nm_verts;
+		ResetScanState();
 
 		auto* tes = RE::TES::GetSingleton();
 		if (!tes) {

@@ -1,0 +1,27 @@
+{
+  "projectRoot": "d:/Code/projects/ZFloorPatcher",
+  "files": [
+    {"path": ".gitmodules", "language": "unknown", "fileCategory": "code"},
+    {"path": ".ua/config.json", "language": "json", "fileCategory": "config"},
+    {"path": "CHANGELOG.md", "language": "markdown", "fileCategory": "docs"},
+    {"path": "DisabledReferenceIntegrityFix.ini", "language": "config", "fileCategory": "config"},
+    {"path": "EXCEPTIONS.txt", "language": "txt", "fileCategory": "docs"},
+    {"path": "LICENSE.txt", "language": "txt", "fileCategory": "docs"},
+    {"path": "README.md", "language": "markdown", "fileCategory": "docs"},
+    {"path": "src/config.cpp", "language": "cpp", "fileCategory": "code"},
+    {"path": "src/config.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/events.cpp", "language": "cpp", "fileCategory": "code"},
+    {"path": "src/events.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/hooks.cpp", "language": "cpp", "fileCategory": "code"},
+    {"path": "src/hooks.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/logger.cpp", "language": "cpp", "fileCategory": "code"},
+    {"path": "src/logger.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/main.cpp", "language": "cpp", "fileCategory": "code"},
+    {"path": "src/patcher.cpp", "language": "cpp", "fileCategory": "code"},
+    {"path": "src/patcher.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/pch.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/plugin.h", "language": "c", "fileCategory": "code"},
+    {"path": "src/utils.h", "language": "c", "fileCategory": "code"},
+    {"path": "xmake.lua", "language": "lua", "fileCategory": "code"}
+  ]
+}

@@ -1,0 +1,709 @@
+{
+  "scriptCompleted": true,
+  "entryPointCandidates": [
+    {
+      "id": "document:README.md",
+      "score": 5,
+      "name": "README.md",
+      "summary": "Project overview covering requirements, the XMake build steps, build-output redirection environment variables, and the CommonLibSSE-NG / SKSE64 / C++23 technical stack including the InitItemImpl and Load3D early-normalization load path with an event-based cell scan fallback."
+    },
+    {
+      "id": "file:src/main.cpp",
+      "score": 5,
+      "name": "main.cpp",
+      "summary": "SKSE plugin entry point that loads the INI configuration, sets up logging, installs the runtime hooks, and registers the SKSE messaging listener for the cell-scan fallback."
+    },
+    {
+      "id": "file:src/hooks.cpp",
+      "score": 3,
+      "name": "hooks.cpp",
+      "summary": "Installs virtual-function hooks on TESObjectREFR::InitItemImpl and Load3D so mis-placed disabled references are normalized as early as possible during load, with fast exclusion checks and per-cell gating."
+    },
+    {
+      "id": "file:src/patcher.cpp",
+      "score": 3,
+      "name": "patcher.cpp",
+      "summary": "Implements the reference and navmesh correction engine: per-reference Z/deleted fixes, player enable-state parent attachment, per-cell and all-loaded-cells sweeps, worldspace statistics, and hook instrumentation logging."
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "score": 2,
+      "name": "CHANGELOG.md",
+      "summary": "Version history for the plugin, documenting fixes and behavior changes across releases 1.3.0 through 1.4.0, including the quest-item safety rule, removal of an engine lock held across engine calls and file I/O in the per-cell pass, and safer INI defaults."
+    }
+  ],
+  "fanInRanking": [
+    {
+      "id": "file:src/config.h",
+      "fanIn": 6,
+      "name": "config.h"
+    },
+    {
+      "id": "file:src/pch.h",
+      "fanIn": 6,
+      "name": "pch.h"
+    },
+    {
+      "id": "function:src/utils.h:IsMarkerBase",
+      "fanIn": 5,
+      "name": "IsMarkerBase"
+    },
+    {
+      "id": "function:src/utils.h:IsFormFromExcludedMod",
+      "fanIn": 4,
+      "name": "IsFormFromExcludedMod"
+    },
+    {
+      "id": "function:src/utils.h:IsHardcodedExcludedRef",
+      "fanIn": 4,
+      "name": "IsHardcodedExcludedRef"
+    },
+    {
+      "id": "function:src/utils.h:IsOverriddenByLaterPlugin",
+      "fanIn": 4,
+      "name": "IsOverriddenByLaterPlugin"
+    },
+    {
+      "id": "file:src/patcher.h",
+      "fanIn": 3,
+      "name": "patcher.h"
+    },
+    {
+      "id": "function:src/hooks.cpp:InstallRuntimeHooks",
+      "fanIn": 3,
+      "name": "InstallRuntimeHooks"
+    },
+    {
+      "id": "function:src/patcher.cpp:AttachPlayerEnableParentOpposite",
+      "fanIn": 3,
+      "name": "AttachPlayerEnableParentOpposite"
+    },
+    {
+      "id": "function:src/patcher.cpp:FixAllLoadedCells",
+      "fanIn": 3,
+      "name": "FixAllLoadedCells"
+    },
+    {
+      "id": "function:src/patcher.cpp:FixCellNavmeshesOnly",
+      "fanIn": 3,
+      "name": "FixCellNavmeshesOnly"
+    },
+    {
+      "id": "function:src/patcher.cpp:FixCellReferences",
+      "fanIn": 3,
+      "name": "FixCellReferences"
+    },
+    {
+      "id": "function:src/patcher.cpp:LogHookInstrumentation",
+      "fanIn": 3,
+      "name": "LogHookInstrumentation"
+    },
+    {
+      "id": "function:src/patcher.cpp:LogRefFix",
+      "fanIn": 3,
+      "name": "LogRefFix"
+    },
+    {
+      "id": "function:src/patcher.cpp:MaybeLogHookInstrumentation",
+      "fanIn": 3,
+      "name": "MaybeLogHookInstrumentation"
+    },
+    {
+      "id": "class:src/config.h:RuntimeConfig",
+      "fanIn": 2,
+      "name": "RuntimeConfig"
+    },
+    {
+      "id": "class:src/events.h:CellFullyLoadedEventHandler",
+      "fanIn": 2,
+      "name": "CellFullyLoadedEventHandler"
+    },
+    {
+      "id": "class:src/patcher.h:HookStats",
+      "fanIn": 2,
+      "name": "HookStats"
+    },
+    {
+      "id": "class:src/patcher.h:Stats",
+      "fanIn": 2,
+      "name": "Stats"
+    },
+    {
+      "id": "class:src/patcher.h:WorldspaceStats",
+      "fanIn": 2,
+      "name": "WorldspaceStats"
+    }
+  ],
+  "fanOutRanking": [
+    {
+      "id": "file:src/patcher.cpp",
+      "fanOut": 23,
+      "name": "patcher.cpp"
+    },
+    {
+      "id": "file:src/hooks.cpp",
+      "fanOut": 12,
+      "name": "hooks.cpp"
+    },
+    {
+      "id": "file:src/utils.h",
+      "fanOut": 11,
+      "name": "utils.h"
+    },
+    {
+      "id": "file:src/config.cpp",
+      "fanOut": 8,
+      "name": "config.cpp"
+    },
+    {
+      "id": "file:src/events.cpp",
+      "fanOut": 8,
+      "name": "events.cpp"
+    },
+    {
+      "id": "file:src/main.cpp",
+      "fanOut": 8,
+      "name": "main.cpp"
+    },
+    {
+      "id": "file:src/patcher.h",
+      "fanOut": 6,
+      "name": "patcher.h"
+    },
+    {
+      "id": "file:src/logger.cpp",
+      "fanOut": 5,
+      "name": "logger.cpp"
+    },
+    {
+      "id": "function:src/hooks.cpp:PrepareReferenceForEarlyLoad",
+      "fanOut": 4,
+      "name": "PrepareReferenceForEarlyLoad"
+    },
+    {
+      "id": "config:xmake.lua",
+      "fanOut": 3,
+      "name": "xmake.lua"
+    },
+    {
+      "id": "file:src/config.h",
+      "fanOut": 2,
+      "name": "config.h"
+    },
+    {
+      "id": "file:src/events.h",
+      "fanOut": 2,
+      "name": "events.h"
+    },
+    {
+      "id": "file:src/plugin.h",
+      "fanOut": 2,
+      "name": "plugin.h"
+    },
+    {
+      "id": "function:src/events.cpp:MessageHandler",
+      "fanOut": 2,
+      "name": "MessageHandler"
+    },
+    {
+      "id": "function:src/events.cpp:ProcessEvent",
+      "fanOut": 2,
+      "name": "ProcessEvent"
+    },
+    {
+      "id": "function:src/hooks.cpp:IsExcludedFast",
+      "fanOut": 2,
+      "name": "IsExcludedFast"
+    },
+    {
+      "id": "function:src/patcher.cpp:FixReferenceZ",
+      "fanOut": 2,
+      "name": "FixReferenceZ"
+    },
+    {
+      "id": "function:src/patcher.cpp:IsExcludedByConfig",
+      "fanOut": 2,
+      "name": "IsExcludedByConfig"
+    },
+    {
+      "id": "config:DisabledReferenceIntegrityFix.ini",
+      "fanOut": 1,
+      "name": "DisabledReferenceIntegrityFix.ini"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "fanOut": 1,
+      "name": "CHANGELOG.md"
+    }
+  ],
+  "bfsTraversal": {
+    "startNode": "file:src/main.cpp",
+    "order": [
+      "file:src/main.cpp",
+      "file:src/config.h",
+      "file:src/events.h",
+      "file:src/hooks.h",
+      "file:src/logger.h",
+      "file:src/pch.h",
+      "file:src/plugin.h"
+    ],
+    "depthMap": {
+      "file:src/main.cpp": 0,
+      "file:src/config.h": 1,
+      "file:src/events.h": 1,
+      "file:src/hooks.h": 1,
+      "file:src/logger.h": 1,
+      "file:src/pch.h": 1,
+      "file:src/plugin.h": 1
+    },
+    "byDepth": {
+      "0": [
+        "file:src/main.cpp"
+      ],
+      "1": [
+        "file:src/config.h",
+        "file:src/events.h",
+        "file:src/hooks.h",
+        "file:src/logger.h",
+        "file:src/pch.h",
+        "file:src/plugin.h"
+      ]
+    }
+  },
+  "nonCodeFiles": {
+    "documentation": [
+      {
+        "id": "document:CHANGELOG.md",
+        "name": "CHANGELOG.md",
+        "type": "document",
+        "summary": "Version history for the plugin, documenting fixes and behavior changes across releases 1.3.0 through 1.4.0, including the quest-item safety rule, removal of an engine lock held across engine calls and file I/O in the per-cell pass, and safer INI defaults."
+      },
+      {
+        "id": "document:EXCEPTIONS.txt",
+        "name": "EXCEPTIONS.txt",
+        "type": "document",
+        "summary": "GPL-3.0 linking exception text permitting the plugin to be linked and distributed together with the proprietary Skyrim engine code it modifies and with incompatibly-licensed modding libraries, with a corresponding-source requirement."
+      },
+      {
+        "id": "document:LICENSE.txt",
+        "name": "LICENSE.txt",
+        "type": "document",
+        "summary": "Full GNU General Public License version 3 text governing distribution of the plugin's source and binaries."
+      },
+      {
+        "id": "document:README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "Project overview covering requirements, the XMake build steps, build-output redirection environment variables, and the CommonLibSSE-NG / SKSE64 / C++23 technical stack including the InitItemImpl and Load3D early-normalization load path with an event-based cell scan fallback."
+      }
+    ],
+    "infrastructure": [],
+    "data": [],
+    "config": [
+      {
+        "id": "config:DisabledReferenceIntegrityFix.ini",
+        "name": "DisabledReferenceIntegrityFix.ini",
+        "type": "config",
+        "summary": "Shipped runtime configuration for the plugin, controlling logging verbosity, which fix passes run (references vs navmeshes, the early Load3D/InitItemImpl hook vs the cell-load fallback), cell-type and reference filters, mod/FormID exclusion lists, and per-batch performance limits."
+      },
+      {
+        "id": "config:.ua/config.json",
+        "name": "config.json",
+        "type": "config",
+        "summary": "Tool metadata for the understand-anything analyzer, pinning the output language for generated documentation."
+      },
+      {
+        "id": "config:xmake.lua",
+        "name": "xmake.lua",
+        "type": "config",
+        "summary": "xmake build script for the DisabledReferenceIntegrityFix SKSE plugin, wiring the commonlibsse-ng.plugin rule, SE/AE/VR runtime selection, C++23 settings, and a post-install copy of the plugin INI into SKSE/Plugins."
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "nodes": [
+        "file:src/config.h",
+        "file:src/hooks.cpp",
+        "file:src/patcher.cpp",
+        "file:src/patcher.h",
+        "file:src/utils.h"
+      ],
+      "edgeCount": 7
+    },
+    {
+      "nodes": [
+        "file:src/hooks.cpp",
+        "file:src/hooks.h"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "file:src/hooks.cpp",
+        "file:src/patcher.h"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "file:src/hooks.cpp",
+        "file:src/pch.h"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "file:src/patcher.cpp",
+        "file:src/patcher.h"
+      ],
+      "edgeCount": 1
+    },
+    {
+      "nodes": [
+        "file:src/patcher.cpp",
+        "file:src/pch.h"
+      ],
+      "edgeCount": 1
+    }
+  ],
+  "layers": {
+    "count": 6,
+    "list": [
+      {
+        "id": "layer:entry",
+        "name": "Plugin Bootstrap & Entry",
+        "description": "The SKSEPlugin_Load entry point that sequences config load, logging setup, hook installation and messaging registration, plus the compile-time plugin metadata and the shared precompiled header every translation unit builds against."
+      },
+      {
+        "id": "layer:game-integration",
+        "name": "Game Integration",
+        "description": "The two engine-facing trigger paths: the TESObjectREFR::InitItemImpl / Load3D vtable hooks that normalize mis-placed disabled references during load, and the SKSE messaging handler plus TESCellFullyLoadedEvent sink that drive the fallback cell scan for already-loaded content."
+      },
+      {
+        "id": "layer:core",
+        "name": "Core Patching Logic",
+        "description": "The reference and navmesh Z-correction engine: per-reference deleted/below-floor fixes, opposite player enable-state parent attachment, per-cell and all-loaded-cells sweeps, worldspace statistics structs, and the marker/exclusion/override predicate helpers that decide which references are safe to touch."
+      },
+      {
+        "id": "layer:configuration",
+        "name": "Configuration & Logging",
+        "description": "INI discovery and parsing into the RuntimeConfig struct, ApplyConfig propagation into the global Config namespace read across the plugin, the spdlog backend setup, and the shipped DisabledReferenceIntegrityFix.ini that supplies feature toggles and exclusion lists."
+      },
+      {
+        "id": "layer:build",
+        "name": "Build & Packaging",
+        "description": "The xmake build script wiring the commonlibsse-ng.plugin rule, SE/AE/VR runtime selection and post-install INI copy, the git submodule manifest pinning CommonLibSSE-NG / ClibUtil / xbyak, and the understand-anything tool metadata."
+      },
+      {
+        "id": "layer:documentation",
+        "name": "Documentation",
+        "description": "Project-facing text: the README overview and build instructions, the release-by-release CHANGELOG, and the GPL-3.0 license with its linking-exception addendum permitting distribution alongside the proprietary Skyrim engine."
+      }
+    ]
+  },
+  "nodeSummaryIndex": {
+    "file:src/config.h": {
+      "name": "config.h",
+      "type": "file",
+      "summary": "Declares the RuntimeConfig struct that mirrors the plugin's INI settings and the Config namespace of live global toggles (logging, exterior/interior patching, navmesh fixing, exclusion sets) consumed across the patcher and hooks."
+    },
+    "class:src/config.h:RuntimeConfig": {
+      "name": "RuntimeConfig",
+      "type": "class",
+      "summary": "Plain data struct holding every INI-derived setting: feature flags, batch limit, log level, INI discovery status, and the excluded-mods / excluded-forms lookup sets."
+    },
+    "file:src/hooks.cpp": {
+      "name": "hooks.cpp",
+      "type": "file",
+      "summary": "Installs virtual-function hooks on TESObjectREFR::InitItemImpl and Load3D so mis-placed disabled references are normalized as early as possible during load, with fast exclusion checks and per-cell gating."
+    },
+    "function:src/hooks.cpp:IsExcludedFast": {
+      "name": "IsExcludedFast",
+      "type": "function",
+      "summary": "Cheap early-load guard that rejects a reference from patching when it is hardcoded-excluded, persistent, a quest object, linked/enable-state parented, or belongs to an excluded mod or form."
+    },
+    "function:src/hooks.cpp:PrepareReferenceForEarlyLoad": {
+      "name": "PrepareReferenceForEarlyLoad",
+      "type": "function",
+      "summary": "Core early-load routine that inspects a reference before its 3D attaches, corrects a below-floor Z position, attaches an opposite player enable-state parent for initially-disabled refs, and logs each fix."
+    },
+    "function:src/hooks.cpp:Thunk": {
+      "name": "Thunk",
+      "type": "function",
+      "summary": "InitItemImpl hook body that calls the original, then gates on 3D/cell-attached state before delegating to PrepareReferenceForEarlyLoad and updating hook instrumentation counters."
+    },
+    "function:src/hooks.cpp:InstallRuntimeHooks": {
+      "name": "InstallRuntimeHooks",
+      "type": "function",
+      "summary": "Public entry point that installs the InitItemImpl and Load3D vtable hooks, logging success or catching and reporting installation failures."
+    },
+    "class:src/hooks.cpp:TESObjectREFR_Load3DHook": {
+      "name": "TESObjectREFR_Load3DHook",
+      "type": "class",
+      "summary": "Vtable hook wrapper for TESObjectREFR::Load3D that installs itself via write_vfunc and retains the original function pointer for chaining."
+    },
+    "class:src/hooks.cpp:TESObjectREFR_InitItemImplHook": {
+      "name": "TESObjectREFR_InitItemImplHook",
+      "type": "class",
+      "summary": "Vtable hook wrapper for TESObjectREFR::InitItemImpl whose Thunk performs the early reference normalization pass before returning to the game's original implementation."
+    },
+    "file:src/patcher.cpp": {
+      "name": "patcher.cpp",
+      "type": "file",
+      "summary": "Implements the reference and navmesh correction engine: per-reference Z/deleted fixes, player enable-state parent attachment, per-cell and all-loaded-cells sweeps, worldspace statistics, and hook instrumentation logging."
+    },
+    "function:src/patcher.cpp:FormatHookInstrumentation": {
+      "name": "FormatHookInstrumentation",
+      "type": "function",
+      "summary": "Builds a human-readable summary string of the atomic HookStats counters for periodic instrumentation logging."
+    },
+    "function:src/patcher.cpp:IsExcludedByConfig": {
+      "name": "IsExcludedByConfig",
+      "type": "function",
+      "summary": "Determines whether a reference should be skipped during a cell sweep based on hardcoded exclusions, persistence, quest objects, linked refs, and configured excluded mods/forms."
+    },
+    "function:src/patcher.cpp:FixDeletedReference": {
+      "name": "FixDeletedReference",
+      "type": "function",
+      "summary": "Handles references flagged deleted: skips markers and excluded refs, restores a sane position when below the Z floor, disables the ref, and attaches an opposite player enable-state parent."
+    },
+    "function:src/patcher.cpp:FixReferenceZ": {
+      "name": "FixReferenceZ",
+      "type": "function",
+      "summary": "Detects a reference sitting below the configured Z floor and corrects it, handling initially-disabled and later-plugin-overridden cases and attaching an enable-state parent as needed."
+    },
+    "function:src/patcher.cpp:FixNavmeshVertices": {
+      "name": "FixNavmeshVertices",
+      "type": "function",
+      "summary": "Iterates a cell's navmeshes and clamps navmesh vertices that fall below the Z floor, counting the corrections into the stats."
+    },
+    "function:src/patcher.cpp:AttachPlayerEnableParentOpposite": {
+      "name": "AttachPlayerEnableParentOpposite",
+      "type": "function",
+      "summary": "Attaches an ExtraEnableStateParent to a reference linking it to the player with opposite state, creating the extra data if absent and freeing it on failure."
+    },
+    "function:src/patcher.cpp:LogRefFix": {
+      "name": "LogRefFix",
+      "type": "function",
+      "summary": "Emits a detailed log line for a single reference fix, resolving base object name/editor ID, form type tag, parent cell, coordinates, and source plugin."
+    },
+    "function:src/patcher.cpp:FixCellReferences": {
+      "name": "FixCellReferences",
+      "type": "function",
+      "summary": "Full per-cell sweep: honors exterior/interior config, collects references, applies deleted and Z fixes, optionally fixes navmeshes, aggregates worldspace stats, and marks the cell processed."
+    },
+    "function:src/patcher.cpp:FixCellNavmeshesOnly": {
+      "name": "FixCellNavmeshesOnly",
+      "type": "function",
+      "summary": "Runs only the navmesh vertex correction pass for a cell, respecting the interior/exterior configuration, and logs the count fixed."
+    },
+    "function:src/patcher.cpp:FixAllLoadedCells": {
+      "name": "FixAllLoadedCells",
+      "type": "function",
+      "summary": "Fallback full scan that clears prior stats and iterates every currently loaded cell via RE::TES, invoking FixCellReferences and reporting an aggregate summary."
+    },
+    "function:src/patcher.cpp:LogHookInstrumentation": {
+      "name": "LogHookInstrumentation",
+      "type": "function",
+      "summary": "Logs the formatted hook instrumentation counters with a caller-supplied reason string."
+    },
+    "function:src/patcher.cpp:MaybeLogHookInstrumentation": {
+      "name": "MaybeLogHookInstrumentation",
+      "type": "function",
+      "summary": "Rate-limited wrapper that logs hook instrumentation only once per interval using an atomic compare-exchange on the last-log tick count."
+    },
+    "file:src/patcher.h": {
+      "name": "patcher.h",
+      "type": "file",
+      "summary": "Public interface for the patcher engine: statistics structs (Stats, HookStats, WorldspaceStats), global stat/processed-cell state, Z constants, and the cell-fix and instrumentation function declarations."
+    },
+    "class:src/patcher.h:Stats": {
+      "name": "Stats",
+      "type": "class",
+      "summary": "Aggregate counters for a patching run: references checked/fixed, deleted and below-min fixes, navmesh vertices, cells processed, and fallback-event totals."
+    },
+    "class:src/patcher.h:HookStats": {
+      "name": "HookStats",
+      "type": "class",
+      "summary": "Atomic counters tracking the early-load hook path: references seen, fixed pre-live, and the various skip reasons (already 3D, cell attached, author-disabled, excluded)."
+    },
+    "class:src/patcher.h:WorldspaceStats": {
+      "name": "WorldspaceStats",
+      "type": "class",
+      "summary": "Per-worldspace rollup of fix counts (cells, refs fixed, deleted, initially-disabled, below-min, navmesh vertices) keyed by worldspace form ID."
+    },
+    "file:src/utils.h": {
+      "name": "utils.h",
+      "type": "file",
+      "summary": "Header-only helper predicates for reference filtering: marker detection, excluded-mod name matching, form-from-excluded-mod checks, later-plugin override detection, and hardcoded reference exclusions."
+    },
+    "function:src/utils.h:IsMarkerBase": {
+      "name": "IsMarkerBase",
+      "type": "function",
+      "summary": "Returns whether a form's base object is a marker (e.g. XMarker), used to skip editor markers during patching."
+    },
+    "function:src/utils.h:IsModExcludedByName": {
+      "name": "IsModExcludedByName",
+      "type": "function",
+      "summary": "Case-insensitively checks a plugin file name against the configured excluded-mods set."
+    },
+    "function:src/utils.h:IsFormFromExcludedMod": {
+      "name": "IsFormFromExcludedMod",
+      "type": "function",
+      "summary": "Resolves a form's originating plugin file(s) and reports whether any match the excluded-mods configuration."
+    },
+    "function:src/utils.h:IsOverriddenByLaterPlugin": {
+      "name": "IsOverriddenByLaterPlugin",
+      "type": "function",
+      "summary": "Heuristic check for whether a form has override records from a plugin later in the load order than its master."
+    },
+    "function:src/utils.h:IsHardcodedExcludedRef": {
+      "name": "IsHardcodedExcludedRef",
+      "type": "function",
+      "summary": "Blocklist of known-problematic vanilla references and base objects (by form ID) that must never be touched by the patcher."
+    },
+    "file:src/config.cpp": {
+      "name": "config.cpp",
+      "type": "file",
+      "summary": "Loads the plugin's runtime configuration from a DisabledReferenceIntegrityFix.ini file, parsing feature toggles, log level, and mod/form exclusion lists, then applies the parsed values to the global Config namespace variables consumed across the plugin."
+    },
+    "function:src/config.cpp:GetThisModulePath": {
+      "name": "GetThisModulePath",
+      "type": "function",
+      "summary": "Resolves the absolute filesystem path of the loaded plugin DLL via GetModuleFileNameW and the linker-provided __ImageBase symbol."
+    },
+    "function:src/config.cpp:ParseBool": {
+      "name": "ParseBool",
+      "type": "function",
+      "summary": "Interprets an INI string value as a boolean, accepting 1/t/y/true and the word 'on' as true."
+    },
+    "function:src/config.cpp:LoadRuntimeConfig": {
+      "name": "LoadRuntimeConfig",
+      "type": "function",
+      "summary": "Searches candidate INI locations and parses each key/value line into a RuntimeConfig struct, handling boolean toggles, clamped numeric log level, and comma/range-separated mod and form exclusion lists while collecting warnings for malformed tokens."
+    },
+    "function:src/config.cpp:ApplyConfig": {
+      "name": "ApplyConfig",
+      "type": "function",
+      "summary": "Copies a parsed RuntimeConfig struct into the mutable global Config namespace variables that the rest of the plugin reads at runtime."
+    },
+    "file:src/logger.cpp": {
+      "name": "logger.cpp",
+      "type": "file",
+      "summary": "Initializes the spdlog logging backend, wiring a file sink (plus an MSVC debug sink in debug builds) or a null sink when logging is disabled, and sets the global log level and message pattern."
+    },
+    "function:src/logger.cpp:ToLevel": {
+      "name": "ToLevel",
+      "type": "function",
+      "summary": "Maps the plugin's integer log-level setting (1-5) to the corresponding spdlog level enum, defaulting to info."
+    },
+    "function:src/logger.cpp:SetupLog": {
+      "name": "SetupLog",
+      "type": "function",
+      "summary": "Builds the combined spdlog logger from file, null, and MSVC sinks based on the enableLogging flag and configured level, then registers it as the default logger with a timestamped pattern."
+    },
+    "file:src/logger.h": {
+      "name": "logger.h",
+      "type": "file",
+      "summary": "Single-function header declaring SetupLog, the logging initialization entry point invoked during plugin startup."
+    },
+    "file:src/pch.h": {
+      "name": "pch.h",
+      "type": "file",
+      "summary": "Precompiled header aggregating CommonLibSSE-NG (RE/SKSE/REL), spdlog, and common standard-library includes, and aliasing the logger namespace to SKSE::log for the whole codebase."
+    },
+    "file:src/hooks.h": {
+      "name": "hooks.h",
+      "type": "file",
+      "summary": "Public header for the runtime hooks module, declaring the single InstallRuntimeHooks() entry point that main.cpp calls during plugin load."
+    },
+    "file:src/main.cpp": {
+      "name": "main.cpp",
+      "type": "file",
+      "summary": "SKSE plugin entry point that loads the INI configuration, sets up logging, installs the runtime hooks, and registers the SKSE messaging listener for the cell-scan fallback."
+    },
+    "file:src/plugin.h": {
+      "name": "plugin.h",
+      "type": "file",
+      "summary": "Defines the PluginInfo struct holding compile-time plugin metadata (name, author, version, description) consumed by the SKSE plugin declaration and startup logging."
+    },
+    "function:src/main.cpp:SKSEPlugin_Load": {
+      "name": "SKSEPlugin_Load",
+      "type": "function",
+      "summary": "Plugin load callback invoked by SKSE: applies runtime config, configures logging, calls SKSE::Init, installs the game hooks, and registers the SKSE message handler, returning false on messaging-interface failure."
+    },
+    "class:src/plugin.h:PluginInfo": {
+      "name": "PluginInfo",
+      "type": "class",
+      "summary": "Struct of static constexpr fields carrying the plugin's identifying metadata and semantic version components for use in the SKSE plugin manifest and log output."
+    },
+    "document:CHANGELOG.md": {
+      "name": "CHANGELOG.md",
+      "type": "document",
+      "summary": "Version history for the plugin, documenting fixes and behavior changes across releases 1.3.0 through 1.4.0, including the quest-item safety rule, removal of an engine lock held across engine calls and file I/O in the per-cell pass, and safer INI defaults."
+    },
+    "config:DisabledReferenceIntegrityFix.ini": {
+      "name": "DisabledReferenceIntegrityFix.ini",
+      "type": "config",
+      "summary": "Shipped runtime configuration for the plugin, controlling logging verbosity, which fix passes run (references vs navmeshes, the early Load3D/InitItemImpl hook vs the cell-load fallback), cell-type and reference filters, mod/FormID exclusion lists, and per-batch performance limits."
+    },
+    "document:EXCEPTIONS.txt": {
+      "name": "EXCEPTIONS.txt",
+      "type": "document",
+      "summary": "GPL-3.0 linking exception text permitting the plugin to be linked and distributed together with the proprietary Skyrim engine code it modifies and with incompatibly-licensed modding libraries, with a corresponding-source requirement."
+    },
+    "document:LICENSE.txt": {
+      "name": "LICENSE.txt",
+      "type": "document",
+      "summary": "Full GNU General Public License version 3 text governing distribution of the plugin's source and binaries."
+    },
+    "document:README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Project overview covering requirements, the XMake build steps, build-output redirection environment variables, and the CommonLibSSE-NG / SKSE64 / C++23 technical stack including the InitItemImpl and Load3D early-normalization load path with an event-based cell scan fallback."
+    },
+    "file:.gitmodules": {
+      "name": ".gitmodules",
+      "type": "file",
+      "summary": "Git submodule manifest declaring the project's three vendored dependencies: CommonLibSSE-NG (alandtse CommonLibVR, ng branch), ClibUtil, and xbyak."
+    },
+    "config:.ua/config.json": {
+      "name": "config.json",
+      "type": "config",
+      "summary": "Tool metadata for the understand-anything analyzer, pinning the output language for generated documentation."
+    },
+    "file:src/events.cpp": {
+      "name": "events.cpp",
+      "type": "file",
+      "summary": "Implements the SKSE messaging handler and the TESCellFullyLoadedEvent sink that drive the event-based fallback cell scan, dispatching to the patcher's fix routines on game lifecycle messages."
+    },
+    "file:src/events.h": {
+      "name": "events.h",
+      "type": "file",
+      "summary": "Declares the CellFullyLoadedEventHandler singleton event sink for TESCellFullyLoadedEvent and the SKSE MessageHandler entry point."
+    },
+    "config:xmake.lua": {
+      "name": "xmake.lua",
+      "type": "config",
+      "summary": "xmake build script for the DisabledReferenceIntegrityFix SKSE plugin, wiring the commonlibsse-ng.plugin rule, SE/AE/VR runtime selection, C++23 settings, and a post-install copy of the plugin INI into SKSE/Plugins."
+    },
+    "function:src/events.cpp:ProcessEvent": {
+      "name": "ProcessEvent",
+      "type": "function",
+      "summary": "Event sink callback that evicts the loaded cell from the processed-cells cache and runs either full reference fixing or navmesh-only fixing depending on AUTO_FIX_ON_CELL_LOAD, accumulating fallback statistics."
+    },
+    "function:src/events.cpp:MessageHandler": {
+      "name": "MessageHandler",
+      "type": "function",
+      "summary": "SKSE messaging callback that reacts to data-loaded, post-load-game, new-game, and pre-load-game messages by registering the cell-load event sink, triggering loaded-cell scans, and resetting caches and stats."
+    },
+    "class:src/events.h:CellFullyLoadedEventHandler": {
+      "name": "CellFullyLoadedEventHandler",
+      "type": "class",
+      "summary": "BSTEventSink subclass for TESCellFullyLoadedEvent, exposed as a process-wide singleton and used as the fallback mechanism to fix cell references and navmeshes when the early hooks are disabled."
+    }
+  },
+  "totalNodes": 60,
+  "totalEdges": 110
+}

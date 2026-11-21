@@ -1,6 +1,52 @@
 # Changelog
 
-## 1.4.0
+## Unreleased
+
+### Fixed
+- **Interior dungeons built below -30000 are no longer disabled** (bug report
+  "The Rot Below"). Interior cells have no worldspace floor, and some quest mods
+  build whole areas below Z = -30000. In interiors, the "below the floor" rule now
+  only matches objects parked at exactly -30000 (the "disable this object"
+  convention), and the navmesh correction no longer runs in interiors at all.
+- **The cell-load pass now really disables what it fixes.** `IsDisabled()` and
+  `IsInitiallyDisabled()` read the same form flag. The code set the flag by hand,
+  then called `Disable()` only `if (!IsDisabled())`, so `Disable()` never ran. The
+  object was flagged but its 3D and collision stayed in the scene until the cell
+  unloaded. `Disable()` now runs first and sets the flag itself.
+- **Objects disabled by scripts during play are no longer parked and locked.**
+  At runtime the disabled flag also reflects a script's `Disable()`. Such an
+  object could be moved to -30000 and pinned to the player, so the script could
+  never enable it again. The runtime pass now applies the initially-disabled rule
+  only to references whose *plugin record* is initially disabled, as seen by the
+  `InitItemImpl` hook before the save's changes are applied.
+- **Official masters and the Unofficial Patch no longer count as "a mod hid this".**
+  Update.esm, the DLCs, Creation Club files and USSEP override thousands of vanilla
+  references that are initially disabled on purpose (quest items, favor rewards).
+  Only an override from a third-party plugin now triggers the initially-disabled
+  rule.
+
+### Added
+- **Load-order-independent exclusions:** `excludeform = Plugin.esp|0x123456`.
+  Works with ESL plugins, survives load-order changes, and keeps plugin names with
+  " - " intact. Full in-game FormIDs still work as before.
+- The log now prints its own path on the first line.
+- The log mentions loaded Z-Floor patches (and Synthesis.esp), which fix the same
+  records ahead of time. Running both is harmless.
+
+### Changed
+- **Less work on the loading threads.** The hooks used to run the full exclusion
+  checks (extra-data lookups under lock, source-file lookups) on every reference
+  before checking whether it needed fixing at all. A flag-and-position test now
+  runs first, so the vast majority of references leave immediately. As a result
+  the `excl:` and `initSkip(...)` counters now count only references that were
+  actual candidates.
+- A reference gated by the `Load3D` hook is logged once instead of twice.
+- Removed the scan at data-loaded when the hooks are disabled: no cell is loaded
+  at the main menu, so it never did anything.
+- Pre-load reset no longer zeroes the session-wide fallback counters.
+- Builds against CommonLibSSE-NG 7.5.2 (`SKSE_PLUGIN_LOAD` entry point).
+
+## 1.5.0
 
 ### Fixed
 - **The plugin no longer moves vanilla quest items.** A reference that ships
@@ -42,6 +88,12 @@
 - The INI documented dash-chaining for `excludemod` (`A.esp - B.esp`), which never
   worked and must not: plugin names routinely contain " - " (`Lux - Embers XD
   patch.esp`). The documentation now says commas only, which is what the parser does.
+- Updated for Skyrim 1.7.104.
+
+## 1.4.0
+
+- Added the `.pdb` next to the DLL for crash-log symbolication.
+- Updated for Skyrim 1.7.99.
 
 ## 1.3.1
 

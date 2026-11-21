@@ -1,0 +1,117 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/config.cpp",
+      "type": "file",
+      "name": "config.cpp",
+      "filePath": "src/config.cpp",
+      "summary": "Loads the plugin's runtime configuration from a DisabledReferenceIntegrityFix.ini file, parsing feature toggles, log level, and mod/form exclusion lists, then applies the parsed values to the global Config namespace variables consumed across the plugin.",
+      "tags": ["configuration", "ini-parser", "settings", "serialization", "validation"],
+      "complexity": "moderate",
+      "languageNotes": "Uses an anonymous namespace for internal helpers and generic lambdas (auto&& onToken) to tokenize comma- and range-separated INI values."
+    },
+    {
+      "id": "function:src/config.cpp:GetThisModulePath",
+      "type": "function",
+      "name": "GetThisModulePath",
+      "filePath": "src/config.cpp",
+      "lineRange": [36, 47],
+      "summary": "Resolves the absolute filesystem path of the loaded plugin DLL via GetModuleFileNameW and the linker-provided __ImageBase symbol.",
+      "tags": ["utility", "filesystem", "win32"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/config.cpp:ParseBool",
+      "type": "function",
+      "name": "ParseBool",
+      "filePath": "src/config.cpp",
+      "lineRange": [66, 79],
+      "summary": "Interprets an INI string value as a boolean, accepting 1/t/y/true and the word 'on' as true.",
+      "tags": ["utility", "parsing", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/config.cpp:LoadRuntimeConfig",
+      "type": "function",
+      "name": "LoadRuntimeConfig",
+      "filePath": "src/config.cpp",
+      "lineRange": [82, 199],
+      "summary": "Searches candidate INI locations and parses each key/value line into a RuntimeConfig struct, handling boolean toggles, clamped numeric log level, and comma/range-separated mod and form exclusion lists while collecting warnings for malformed tokens.",
+      "tags": ["configuration", "ini-parser", "file-io", "serialization", "validation"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/config.cpp:ApplyConfig",
+      "type": "function",
+      "name": "ApplyConfig",
+      "filePath": "src/config.cpp",
+      "lineRange": [201, 217],
+      "summary": "Copies a parsed RuntimeConfig struct into the mutable global Config namespace variables that the rest of the plugin reads at runtime.",
+      "tags": ["configuration", "settings", "state"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/logger.cpp",
+      "type": "file",
+      "name": "logger.cpp",
+      "filePath": "src/logger.cpp",
+      "summary": "Initializes the spdlog logging backend, wiring a file sink (plus an MSVC debug sink in debug builds) or a null sink when logging is disabled, and sets the global log level and message pattern.",
+      "tags": ["logging", "initialization", "spdlog", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/logger.cpp:ToLevel",
+      "type": "function",
+      "name": "ToLevel",
+      "filePath": "src/logger.cpp",
+      "lineRange": [6, 16],
+      "summary": "Maps the plugin's integer log-level setting (1-5) to the corresponding spdlog level enum, defaulting to info.",
+      "tags": ["logging", "utility", "mapping"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/logger.cpp:SetupLog",
+      "type": "function",
+      "name": "SetupLog",
+      "filePath": "src/logger.cpp",
+      "lineRange": [19, 49],
+      "summary": "Builds the combined spdlog logger from file, null, and MSVC sinks based on the enableLogging flag and configured level, then registers it as the default logger with a timestamped pattern.",
+      "tags": ["logging", "initialization", "spdlog", "entry-point"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/logger.h",
+      "type": "file",
+      "name": "logger.h",
+      "filePath": "src/logger.h",
+      "summary": "Single-function header declaring SetupLog, the logging initialization entry point invoked during plugin startup.",
+      "tags": ["logging", "header", "interface"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/pch.h",
+      "type": "file",
+      "name": "pch.h",
+      "filePath": "src/pch.h",
+      "summary": "Precompiled header aggregating CommonLibSSE-NG (RE/SKSE/REL), spdlog, and common standard-library includes, and aliasing the logger namespace to SKSE::log for the whole codebase.",
+      "tags": ["precompiled-header", "build-system", "includes", "configuration"],
+      "complexity": "simple",
+      "languageNotes": "Standard CommonLibSSE-NG pch pattern; the `namespace logger = SKSE::log` alias is relied on throughout the project."
+    }
+  ],
+  "edges": [
+    {"source": "file:src/config.cpp", "target": "file:src/config.h", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/config.cpp", "target": "file:src/pch.h", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/logger.cpp", "target": "file:src/logger.h", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/logger.cpp", "target": "file:src/pch.h", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:src/config.cpp", "target": "function:src/config.cpp:GetThisModulePath", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/config.cpp", "target": "function:src/config.cpp:ParseBool", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/config.cpp", "target": "function:src/config.cpp:LoadRuntimeConfig", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/config.cpp", "target": "function:src/config.cpp:ApplyConfig", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/logger.cpp", "target": "function:src/logger.cpp:ToLevel", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/logger.cpp", "target": "function:src/logger.cpp:SetupLog", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:src/config.cpp", "target": "function:src/config.cpp:LoadRuntimeConfig", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/config.cpp", "target": "function:src/config.cpp:ApplyConfig", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:src/logger.cpp", "target": "function:src/logger.cpp:SetupLog", "type": "exports", "direction": "forward", "weight": 0.8}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "projectRoot": "d:/Code/projects/ZFloorPatcher",
+  "batchFiles": [
+    {"path": "src/hooks.h", "language": "c", "sizeLines": 6, "fileCategory": "code"},
+    {"path": "src/main.cpp", "language": "cpp", "sizeLines": 68, "fileCategory": "code"},
+    {"path": "src/plugin.h", "language": "c", "sizeLines": 15, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "src/hooks.h": [],
+    "src/main.cpp": ["src/config.h", "src/events.h", "src/hooks.h", "src/logger.h", "src/pch.h", "src/plugin.h"],
+    "src/plugin.h": []
+  }
+}

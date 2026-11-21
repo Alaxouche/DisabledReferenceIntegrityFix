@@ -14,11 +14,16 @@ cd DisabledReferenceIntegrityFix
 ```
 
 ### Build with XMake
+Pick one runtime per build (the combined SE+AE build does not compile against
+CommonLibSSE-NG 7.5.x). Run from cmd/PowerShell, not Git Bash (xmake would
+detect the msys platform):
 ```batch
+xmake f -p windows -a x64 -m releasedbg --skyrim_ae=y
 xmake build
 ```
+Use `--skyrim_se=y` or `--skyrim_vr=y` for the other builds.
 
-The compiled DLL will be generated in `build/windows/release/`
+The compiled DLL will be generated in `build/windows/x64/releasedbg/`
 
 ### Generate Visual Studio Project (Optional)
 ```batch

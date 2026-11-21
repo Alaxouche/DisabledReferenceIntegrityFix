@@ -1,0 +1,17 @@
+{
+  "projectRoot": "d:/Code/projects/ZFloorPatcher",
+  "batchFiles": [
+    {"path": ".gitmodules", "language": "unknown", "sizeLines": 10, "fileCategory": "code"},
+    {"path": ".ua/config.json", "language": "json", "sizeLines": 3, "fileCategory": "config"},
+    {"path": "src/events.cpp", "language": "cpp", "sizeLines": 110, "fileCategory": "code"},
+    {"path": "src/events.h", "language": "c", "sizeLines": 17, "fileCategory": "code"},
+    {"path": "xmake.lua", "language": "lua", "sizeLines": 90, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    ".gitmodules": [],
+    ".ua/config.json": [],
+    "src/events.cpp": ["src/config.h", "src/events.h", "src/patcher.h", "src/pch.h"],
+    "src/events.h": [],
+    "xmake.lua": []
+  }
+}

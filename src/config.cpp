@@ -22,6 +22,7 @@ namespace DisabledReferenceIntegrityFix::Config
 	int      LOG_LEVEL             = 3;
 	std::unordered_set<std::string> EXCLUDED_MODS;
 	std::unordered_set<uint32_t>    EXCLUDED_FORMS;
+	std::vector<std::pair<std::string, uint32_t>> EXCLUDED_PLUGIN_FORMS;
 }
 
 namespace DisabledReferenceIntegrityFix
@@ -177,7 +178,7 @@ namespace DisabledReferenceIntegrityFix
 					});
 				}
 				else if (key == "excludeform") {
-					ForEachFormToken(val, [&](std::string_view token) {
+					auto parseRawID = [&](std::string_view token) {
 						try {
 							const uint32_t id = static_cast<uint32_t>(std::stoul(std::string(token), nullptr, 0));
 							cfg.excludedForms.insert(id);
@@ -185,6 +186,30 @@ namespace DisabledReferenceIntegrityFix
 							cfg.parseWarnings.push_back(
 								std::format("[CONFIG] Malformed excludeform token \"{}\" ({})", token, e.what()));
 						}
+					};
+
+					// Commas always separate entries. "Plugin.esp|0x123" entries are
+					// kept whole (plugin names routinely contain " - "); plain FormID
+					// entries keep the legacy dash chaining.
+					ForEachCommaSeparated(val, [&](std::string_view entry) {
+						if (const auto bar = entry.find('|'); bar != std::string_view::npos) {
+							const std::string_view plugin = TrimView(entry.substr(0, bar));
+							const std::string_view idText = TrimView(entry.substr(bar + 1));
+							if (plugin.empty() || idText.empty()) {
+								cfg.parseWarnings.push_back(
+									std::format("[CONFIG] Malformed excludeform entry \"{}\" (expected Plugin.esp|0xID)", entry));
+								return;
+							}
+							try {
+								const uint32_t id = static_cast<uint32_t>(std::stoul(std::string(idText), nullptr, 16));
+								cfg.excludedPluginForms.emplace_back(std::string(plugin), id);
+							} catch (const std::exception& e) {
+								cfg.parseWarnings.push_back(
+									std::format("[CONFIG] Malformed excludeform entry \"{}\" ({})", entry, e.what()));
+							}
+							return;
+						}
+						ForEachFormToken(entry, parseRawID);
 					});
 				}
 			} catch (const std::exception& e) {
@@ -214,5 +239,50 @@ namespace DisabledReferenceIntegrityFix
 		LOG_LEVEL             = cfg.logLevel;
 		EXCLUDED_MODS         = cfg.excludedMods;
 		EXCLUDED_FORMS        = cfg.excludedForms;
+		EXCLUDED_PLUGIN_FORMS = cfg.excludedPluginForms;
+	}
+
+	namespace
+	{
+		// Written once at kDataLoaded, then only read. The hooks run on loading
+		// threads, so readers check the release/acquire flag before touching the set.
+		std::unordered_set<uint32_t> g_resolvedExcludedForms;
+		std::atomic<bool>            g_resolvedExcludedReady{ false };
+	}
+
+	void ResolvePluginFormExclusions()
+	{
+		using namespace Config;
+		if (g_resolvedExcludedReady.load(std::memory_order_acquire)) return;
+		if (EXCLUDED_PLUGIN_FORMS.empty()) return;
+
+		auto* dh = RE::TESDataHandler::GetSingleton();
+		if (!dh) {
+			logger::error("[CONFIG] TESDataHandler unavailable, plugin-qualified excludeform entries ignored");
+			return;
+		}
+
+		for (const auto& [plugin, rawID] : EXCLUDED_PLUGIN_FORMS) {
+			// LookupFormID adds the local ID to the load-order prefix as-is, so strip
+			// any prefix the user copied from xEdit first.
+			const bool     isLight = dh->LookupLoadedLightModByName(plugin) != nullptr;
+			const uint32_t localID = rawID & (isLight ? 0x00000FFFu : 0x00FFFFFFu);
+			const auto     formID  = dh->LookupFormID(localID, plugin);
+			if (formID == 0) {
+				logger::warn("[CONFIG] excludeform {}|0x{:06X}: plugin not loaded, entry ignored", plugin, rawID);
+				continue;
+			}
+			g_resolvedExcludedForms.insert(formID);
+			if (ENABLE_LOGGING)
+				logger::info("[CONFIG] excludeform {}|0x{:06X} -> 0x{:08X}", plugin, localID, formID);
+		}
+
+		g_resolvedExcludedReady.store(true, std::memory_order_release);
+	}
+
+	bool IsResolvedFormExcluded(uint32_t a_formID)
+	{
+		if (!g_resolvedExcludedReady.load(std::memory_order_acquire)) return false;
+		return g_resolvedExcludedForms.contains(a_formID);
 	}
 }

@@ -24,33 +24,45 @@ namespace DisabledReferenceIntegrityFix
 
 			if (IsFormFromExcludedMod(a_ref)) return true;
 
-			if (EXCLUDED_FORMS.contains(a_ref->GetFormID())) return true;
+			if (IsFormIDExcluded(a_ref->GetFormID())) return true;
 			if (const auto* base = a_ref->GetBaseObject()) {
-				if (EXCLUDED_FORMS.contains(base->GetFormID())) return true;
+				if (IsFormIDExcluded(base->GetFormID())) return true;
 				if (IsFormFromExcludedMod(base)) return true;
 			}
 
 			return false;
 		}
 
-		bool ShouldPatchCell(RE::TESObjectREFR* a_ref)
+		bool ShouldPatchCell(const RE::TESObjectCELL* a_cell)
 		{
-			if (!a_ref) return false;
-			auto* cell = a_ref->GetParentCell();
-			if (!cell) return true;
-			return cell->IsInteriorCell() ? PATCH_INTERIOR : PATCH_EXTERIOR;
+			if (!a_cell) return true;
+			return a_cell->IsInteriorCell() ? PATCH_INTERIOR : PATCH_EXTERIOR;
 		}
 
-		bool PrepareReferenceForEarlyLoad(RE::TESObjectREFR* a_ref, bool* a_touched = nullptr)
+		// Flag-and-position-only test that every reference passes through before
+		// anything more expensive runs. In a typical session over 99% of the
+		// references the hooks see are neither disabled, deleted, nor parked at the
+		// floor, so they leave here without touching the extra-data list.
+		bool IsEarlyCandidate(const RE::TESObjectREFR* a_ref, const RE::TESObjectCELL* a_cell)
+		{
+			if (a_ref->IsInitiallyDisabled()) return true;
+			if (INCLUDE_DELETED && a_ref->IsDeleted()) return true;
+			return IsBelowFloorCandidate(a_cell, a_ref->GetPosition().z);
+		}
+
+		bool PrepareReferenceForEarlyLoad(RE::TESObjectREFR* a_ref, const char* a_tag, bool* a_touched = nullptr)
 		{
 			if (a_touched) {
 				*a_touched = false;
 			}
 
 			if (!a_ref || !FIX_REFERENCES) return false;
-			if (!ShouldPatchCell(a_ref)) return false;
 
-			if (auto* cell = a_ref->GetParentCell()) {
+			auto* cell = a_ref->GetParentCell();
+			if (!IsEarlyCandidate(a_ref, cell)) return false;
+			if (!ShouldPatchCell(cell)) return false;
+
+			if (cell) {
 				if (cell->IsAttached()) return false;
 				if (const auto* loaded = cell->GetRuntimeData().loadedData) {
 					if (loaded->refsFullyLoaded) return false;
@@ -65,11 +77,8 @@ namespace DisabledReferenceIntegrityFix
 			const auto pos = a_ref->GetPosition();
 			auto* base = a_ref->GetBaseObject();
 
-			const bool canApplyInitDisabledRule = a_ref->IsInitiallyDisabled() &&
-				!a_ref->IsPersistent() &&
-				!a_ref->HasQuestObject();
-
-			if (canApplyInitDisabledRule) {
+			// IsExcludedFast already rejected persistent and quest-object refs.
+			if (a_ref->IsInitiallyDisabled()) {
 				if (!base || IsMarkerBase(base)) return false;
 				if (!IsOverriddenByLaterPlugin(a_ref)) {
 					g_hook_stats.init_skipped_author_disabled.fetch_add(1, std::memory_order_relaxed);
@@ -82,7 +91,7 @@ namespace DisabledReferenceIntegrityFix
 					if (a_touched) {
 						*a_touched = true;
 					}
-					LogRefFix("init", a_ref, pos.z, fixedPos.z, "init_disabled_rule_clamp");
+					LogRefFix(a_tag, a_ref, pos.z, fixedPos.z, "init_disabled_rule_clamp");
 				} else {
 					g_hook_stats.init_cair_z_ok.fetch_add(1, std::memory_order_relaxed);
 				}
@@ -90,13 +99,14 @@ namespace DisabledReferenceIntegrityFix
 				return false;
 			}
 
-			if (pos.z <= Z_FLOOR && !a_ref->IsInitiallyDisabled()) {
+			if (IsBelowFloorCandidate(cell, pos.z)) {
 				if (!base || IsMarkerBase(base)) return false;
 				a_ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
+				NoteRecordDisabled(a_ref->GetFormID());
 				if (a_touched) {
 					*a_touched = true;
 				}
-				LogRefFix("init", a_ref, pos.z, pos.z, "below_floor_gate");
+				LogRefFix(a_tag, a_ref, pos.z, pos.z, "below_floor_gate");
 				if (VERBOSE_LOGGING && ENABLE_LOGGING)
 					logger::trace("[pre3d] 0x{:08X} below floor ({:.0f}), 3D gated", a_ref->GetFormID(), pos.z);
 				return true;
@@ -106,10 +116,11 @@ namespace DisabledReferenceIntegrityFix
 				if (!base || IsMarkerBase(base)) return false;
 				const float oldZ = pos.z;
 				a_ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
+				NoteRecordDisabled(a_ref->GetFormID());
 				if (a_touched) {
 					*a_touched = true;
 				}
-				LogRefFix("init", a_ref, oldZ, oldZ, "deleted_gate");
+				LogRefFix(a_tag, a_ref, oldZ, oldZ, "deleted_gate");
 				if (VERBOSE_LOGGING && ENABLE_LOGGING)
 					logger::trace("[pre3d] 0x{:08X} deleted ref gated before 3D load", a_ref->GetFormID());
 				return true;
@@ -134,9 +145,8 @@ namespace DisabledReferenceIntegrityFix
 					return _Load3D(a_this, a_backgroundLoading);
 				}
 
-				if (PrepareReferenceForEarlyLoad(a_this)) {
+				if (PrepareReferenceForEarlyLoad(a_this, "load3d")) {
 					g_hook_stats.load3d_gated.fetch_add(1, std::memory_order_relaxed);
-					LogRefFix("load3d", a_this, a_this->GetPosition().z, a_this->GetPosition().z, "load3d_gate");
 					MaybeLogHookInstrumentation("live", 5000);
 					return nullptr;
 				}
@@ -169,8 +179,20 @@ namespace DisabledReferenceIntegrityFix
 
 				g_hook_stats.init_seen.fetch_add(1, std::memory_order_relaxed);
 
+				// The flag read here is the plugin record's: the savegame's change
+				// forms (including script Disable() calls) are applied after
+				// InitItemImpl. The runtime pass relies on this to tell the two apart.
+				if (a_this->IsInitiallyDisabled()) {
+					NoteRecordDisabled(a_this->GetFormID());
+				}
+
+				auto* cell = a_this->GetParentCell();
+				if (!IsEarlyCandidate(a_this, cell)) {
+					MaybeLogHookInstrumentation("live", 5000);
+					return;
+				}
+
 				const bool has3D = a_this->Is3DLoaded();
-				auto*      cell  = a_this->GetParentCell();
 
 				bool cellAttached = false;
 				bool refsFullyLoaded = false;
@@ -195,7 +217,7 @@ namespace DisabledReferenceIntegrityFix
 				}
 
 				bool touched = false;
-				PrepareReferenceForEarlyLoad(a_this, &touched);
+				PrepareReferenceForEarlyLoad(a_this, "init", &touched);
 				if (touched) {
 					g_hook_stats.init_fixed_pre_live.fetch_add(1, std::memory_order_relaxed);
 				}

@@ -1,0 +1,1136 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "a911d9fa6e049114ca5cabbc5d61057e0ba266d2",
+  "generatedAt": "2026-09-10T20:07:17.468Z",
+  "files": {
+    ".gitmodules": {
+      "filePath": ".gitmodules",
+      "contentHash": "c4266cd4352a52a0682a22a7ece0dfb23df6cdadc2fddca9954292ef88726fb7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    ".ua/config.json": {
+      "filePath": ".ua/config.json",
+      "contentHash": "08d37f20ea0af2233ae24f094723759f952381ecb6dd7f2aaa05ef96e95eae6b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "CHANGELOG.md": {
+      "filePath": "CHANGELOG.md",
+      "contentHash": "947e6b9a942bc3d66aa69d34aa5764837c586f36c4ccf0078750599f6924377d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 91,
+      "hasStructuralAnalysis": false
+    },
+    "DisabledReferenceIntegrityFix.ini": {
+      "filePath": "DisabledReferenceIntegrityFix.ini",
+      "contentHash": "27c72dc6bcfa6dce2604db0efb80dc9e22378c6aba8158efb60b4ffcbff60734",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 89,
+      "hasStructuralAnalysis": false
+    },
+    "EXCEPTIONS.txt": {
+      "filePath": "EXCEPTIONS.txt",
+      "contentHash": "27a35e0c9d21cab2f07081660c9389c6bb990c210341aedbd2980de272e4893d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 37,
+      "hasStructuralAnalysis": false
+    },
+    "LICENSE.txt": {
+      "filePath": "LICENSE.txt",
+      "contentHash": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 675,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "35938a7285dcc4d773190cb3dabb07f9cf39d2966771e43e63da88e4bc444ad3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 51,
+      "hasStructuralAnalysis": false
+    },
+    "src/config.cpp": {
+      "filePath": "src/config.cpp",
+      "contentHash": "b0c1c09878f010cbf2cfcaf53c47b3348b493462a11baffaf2502d33710d065e",
+      "functions": [
+        {
+          "name": "GetThisModulePath",
+          "owner": "",
+          "params": [],
+          "returnType": "std::filesystem::path",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "TrimView",
+          "owner": "",
+          "params": [
+            "s"
+          ],
+          "returnType": "std::string_view",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "ToLower",
+          "owner": "",
+          "params": [
+            "s"
+          ],
+          "returnType": "std::string",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "ParseBool",
+          "owner": "",
+          "params": [
+            "v"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "LoadRuntimeConfig",
+          "owner": "",
+          "params": [],
+          "returnType": "RuntimeConfig",
+          "exported": true,
+          "lineCount": 118
+        },
+        {
+          "name": "ApplyConfig",
+          "owner": "",
+          "params": [
+            "cfg"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pch.h",
+          "specifiers": [
+            "pch.h"
+          ]
+        },
+        {
+          "source": "config.h",
+          "specifiers": [
+            "config.h"
+          ]
+        },
+        {
+          "source": "filesystem",
+          "specifiers": [
+            "filesystem"
+          ]
+        },
+        {
+          "source": "fstream",
+          "specifiers": [
+            "fstream"
+          ]
+        },
+        {
+          "source": "cctype",
+          "specifiers": [
+            "cctype"
+          ]
+        },
+        {
+          "source": "string_view",
+          "specifiers": [
+            "string_view"
+          ]
+        },
+        {
+          "source": "Windows.h",
+          "specifiers": [
+            "Windows.h"
+          ]
+        }
+      ],
+      "exports": [
+        "GetThisModulePath",
+        "TrimView",
+        "ToLower",
+        "ParseBool",
+        "LoadRuntimeConfig",
+        "ApplyConfig"
+      ],
+      "totalLines": 219,
+      "hasStructuralAnalysis": true
+    },
+    "src/config.h": {
+      "filePath": "src/config.h",
+      "contentHash": "7d8a9922bce6a0c9bc22a114f111f507d0457484c0c68acb7505706161602ca4",
+      "functions": [],
+      "classes": [
+        {
+          "name": "RuntimeConfig",
+          "methods": [],
+          "properties": [
+            "enableLogging",
+            "verboseLogging",
+            "fixReferences",
+            "fixNavmeshes",
+            "earlyFixOnLoad3D",
+            "patchExterior",
+            "patchInterior",
+            "autoFixOnCellLoad",
+            "includeDeleted",
+            "maxRefsPerBatch",
+            "logLevel",
+            "iniFound",
+            "excludedMods",
+            "excludedForms",
+            "iniPath",
+            "parseWarnings"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "cstdint",
+          "specifiers": [
+            "cstdint"
+          ]
+        },
+        {
+          "source": "filesystem",
+          "specifiers": [
+            "filesystem"
+          ]
+        },
+        {
+          "source": "string",
+          "specifiers": [
+            "string"
+          ]
+        },
+        {
+          "source": "unordered_set",
+          "specifiers": [
+            "unordered_set"
+          ]
+        },
+        {
+          "source": "vector",
+          "specifiers": [
+            "vector"
+          ]
+        }
+      ],
+      "exports": [
+        "RuntimeConfig"
+      ],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "src/events.cpp": {
+      "filePath": "src/events.cpp",
+      "contentHash": "8b67f640bea904aa50402de2a4c7423b1885443cb989708c485b88cfc5a4c975",
+      "functions": [
+        {
+          "name": "ProcessEvent",
+          "owner": "CellFullyLoadedEventHandler",
+          "params": [
+            "a_event"
+          ],
+          "returnType": "RE::BSEventNotifyControl",
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "MessageHandler",
+          "owner": "",
+          "params": [
+            "a_message"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 65
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pch.h",
+          "specifiers": [
+            "pch.h"
+          ]
+        },
+        {
+          "source": "events.h",
+          "specifiers": [
+            "events.h"
+          ]
+        },
+        {
+          "source": "patcher.h",
+          "specifiers": [
+            "patcher.h"
+          ]
+        },
+        {
+          "source": "config.h",
+          "specifiers": [
+            "config.h"
+          ]
+        }
+      ],
+      "exports": [
+        "ProcessEvent",
+        "MessageHandler"
+      ],
+      "totalLines": 111,
+      "hasStructuralAnalysis": true
+    },
+    "src/events.h": {
+      "filePath": "src/events.h",
+      "contentHash": "3f0e752299cc8dd30abf00ef7db46466a7b91625955a0e7fbea3bec0b0b99091",
+      "functions": [],
+      "classes": [
+        {
+          "name": "CellFullyLoadedEventHandler",
+          "methods": [
+            "ProcessEvent"
+          ],
+          "properties": [
+            "GetSingleton"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "ProcessEvent",
+        "CellFullyLoadedEventHandler"
+      ],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "src/hooks.cpp": {
+      "filePath": "src/hooks.cpp",
+      "contentHash": "d003966cc2af47456f355c2538ff2849dec9d5b9d20d6bc648e193687bef32c3",
+      "functions": [
+        {
+          "name": "IsExcludedFast",
+          "owner": "",
+          "params": [
+            "a_ref"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "ShouldPatchCell",
+          "owner": "",
+          "params": [
+            "a_ref"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "PrepareReferenceForEarlyLoad",
+          "owner": "",
+          "params": [
+            "a_ref"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 76
+        },
+        {
+          "name": "Install",
+          "owner": "TESObjectREFR_Load3DHook",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "Install",
+          "owner": "TESObjectREFR_InitItemImplHook",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "Thunk",
+          "owner": "TESObjectREFR_InitItemImplHook",
+          "params": [
+            "a_this"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 43
+        },
+        {
+          "name": "InstallRuntimeHooks",
+          "owner": "",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [
+        {
+          "name": "TESObjectREFR_Load3DHook",
+          "methods": [
+            "Install"
+          ],
+          "properties": [
+            "_Load3D"
+          ],
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "TESObjectREFR_InitItemImplHook",
+          "methods": [
+            "Install",
+            "Thunk"
+          ],
+          "properties": [
+            "_InitItemImpl"
+          ],
+          "exported": true,
+          "lineCount": 56
+        }
+      ],
+      "imports": [
+        {
+          "source": "pch.h",
+          "specifiers": [
+            "pch.h"
+          ]
+        },
+        {
+          "source": "hooks.h",
+          "specifiers": [
+            "hooks.h"
+          ]
+        },
+        {
+          "source": "config.h",
+          "specifiers": [
+            "config.h"
+          ]
+        },
+        {
+          "source": "patcher.h",
+          "specifiers": [
+            "patcher.h"
+          ]
+        },
+        {
+          "source": "utils.h",
+          "specifiers": [
+            "utils.h"
+          ]
+        }
+      ],
+      "exports": [
+        "IsExcludedFast",
+        "ShouldPatchCell",
+        "PrepareReferenceForEarlyLoad",
+        "Install",
+        "TESObjectREFR_Load3DHook",
+        "Install",
+        "TESObjectREFR_InitItemImplHook",
+        "InstallRuntimeHooks"
+      ],
+      "totalLines": 230,
+      "hasStructuralAnalysis": true
+    },
+    "src/hooks.h": {
+      "filePath": "src/hooks.h",
+      "contentHash": "dacc77e3a34241cfd745d78e1e6ee116209caf27e1f499522a46f99613dcf8b8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": true
+    },
+    "src/logger.cpp": {
+      "filePath": "src/logger.cpp",
+      "contentHash": "8e375128423d98c58b91abdbb4ecfc55dfb62ca7d5d1c12121bbdf994fc0132a",
+      "functions": [
+        {
+          "name": "ToLevel",
+          "owner": "",
+          "params": [
+            "logLevel"
+          ],
+          "returnType": "spdlog::level::level_enum",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "SetupLog",
+          "owner": "",
+          "params": [
+            "enableLogging",
+            "logLevel"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pch.h",
+          "specifiers": [
+            "pch.h"
+          ]
+        },
+        {
+          "source": "logger.h",
+          "specifiers": [
+            "logger.h"
+          ]
+        }
+      ],
+      "exports": [
+        "ToLevel",
+        "SetupLog"
+      ],
+      "totalLines": 50,
+      "hasStructuralAnalysis": true
+    },
+    "src/logger.h": {
+      "filePath": "src/logger.h",
+      "contentHash": "3ef366615bafc4f945241efe28f5cc2284d3bab39754dad4682778cf94f81b7a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "src/main.cpp": {
+      "filePath": "src/main.cpp",
+      "contentHash": "b0d4b9625689526197fa54317dd010610a16db347a162cff0644133a62ba8467",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pch.h",
+          "specifiers": [
+            "pch.h"
+          ]
+        },
+        {
+          "source": "config.h",
+          "specifiers": [
+            "config.h"
+          ]
+        },
+        {
+          "source": "logger.h",
+          "specifiers": [
+            "logger.h"
+          ]
+        },
+        {
+          "source": "plugin.h",
+          "specifiers": [
+            "plugin.h"
+          ]
+        },
+        {
+          "source": "events.h",
+          "specifiers": [
+            "events.h"
+          ]
+        },
+        {
+          "source": "hooks.h",
+          "specifiers": [
+            "hooks.h"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": true
+    },
+    "src/patcher.cpp": {
+      "filePath": "src/patcher.cpp",
+      "contentHash": "f7182989b51c4687b30f0d473db86f073fa1625ec5837b83d13ba17444e2acdd",
+      "functions": [
+        {
+          "name": "FormatHookInstrumentation",
+          "owner": "",
+          "params": [
+            "a_reason"
+          ],
+          "returnType": "std::string",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "IsExcludedByConfig",
+          "owner": "",
+          "params": [
+            "ref"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "GetRefLocation",
+          "owner": "",
+          "params": [
+            "ref"
+          ],
+          "returnType": "RE::NiPoint3",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "SetRefLocation",
+          "owner": "",
+          "params": [
+            "ref",
+            "pos"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "FixDeletedReference",
+          "owner": "",
+          "params": [
+            "ref"
+          ],
+          "returnType": "RefFixKind",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "FixReferenceZ",
+          "owner": "",
+          "params": [
+            "ref"
+          ],
+          "returnType": "RefFixKind",
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "FixNavmeshVertices",
+          "owner": "",
+          "params": [
+            "cell"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "AttachPlayerEnableParentOpposite",
+          "owner": "",
+          "params": [
+            "ref"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "LogRefFix",
+          "owner": "",
+          "params": [
+            "tag",
+            "ref",
+            "oldZ",
+            "newZ",
+            "action"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "FixCellReferences",
+          "owner": "",
+          "params": [
+            "cell"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 115
+        },
+        {
+          "name": "FixCellNavmeshesOnly",
+          "owner": "",
+          "params": [
+            "cell"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "FixAllLoadedCells",
+          "owner": "",
+          "params": [],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 53
+        },
+        {
+          "name": "LogHookInstrumentation",
+          "owner": "",
+          "params": [
+            "a_reason"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "MaybeLogHookInstrumentation",
+          "owner": "",
+          "params": [
+            "a_reason",
+            "a_intervalMs"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pch.h",
+          "specifiers": [
+            "pch.h"
+          ]
+        },
+        {
+          "source": "patcher.h",
+          "specifiers": [
+            "patcher.h"
+          ]
+        },
+        {
+          "source": "config.h",
+          "specifiers": [
+            "config.h"
+          ]
+        },
+        {
+          "source": "utils.h",
+          "specifiers": [
+            "utils.h"
+          ]
+        }
+      ],
+      "exports": [
+        "FormatHookInstrumentation",
+        "IsExcludedByConfig",
+        "GetRefLocation",
+        "SetRefLocation",
+        "FixDeletedReference",
+        "FixReferenceZ",
+        "FixNavmeshVertices",
+        "AttachPlayerEnableParentOpposite",
+        "LogRefFix",
+        "FixCellReferences",
+        "FixCellNavmeshesOnly",
+        "FixAllLoadedCells",
+        "LogHookInstrumentation",
+        "MaybeLogHookInstrumentation"
+      ],
+      "totalLines": 487,
+      "hasStructuralAnalysis": true
+    },
+    "src/patcher.h": {
+      "filePath": "src/patcher.h",
+      "contentHash": "d561c35861e22cc0567a507abcbf31e5b287e374fd6e8b5815a90f77956620fa",
+      "functions": [],
+      "classes": [
+        {
+          "name": "Stats",
+          "methods": [],
+          "properties": [
+            "total_refs_checked",
+            "total_refs_fixed",
+            "deleted_refs_fixed",
+            "refs_below_min",
+            "refs_initially_disabled_fixed",
+            "navmeshes_checked",
+            "navmesh_vertices_fixed",
+            "cells_processed",
+            "fallback_event_cells_fixed",
+            "fallback_event_refs_fixed",
+            "fallback_event_navmesh_cells_fixed",
+            "fallback_event_navmesh_vertices_fixed"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "HookStats",
+          "methods": [],
+          "properties": [
+            "init_seen",
+            "init_fixed_pre_live",
+            "init_skipped_has3d",
+            "init_skipped_cell_attached",
+            "init_skipped_refs_fully_loaded",
+            "load3d_gated",
+            "init_cair_z_ok",
+            "init_excluded",
+            "init_skipped_author_disabled"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "WorldspaceStats",
+          "methods": [],
+          "properties": [
+            "name",
+            "cells",
+            "refs_fixed",
+            "deleted_fixed",
+            "init_disabled_fixed",
+            "below_min_fixed",
+            "navmesh_vertices_fixed"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [
+        {
+          "source": "atomic",
+          "specifiers": [
+            "atomic"
+          ]
+        },
+        {
+          "source": "cstdint",
+          "specifiers": [
+            "cstdint"
+          ]
+        },
+        {
+          "source": "string",
+          "specifiers": [
+            "string"
+          ]
+        },
+        {
+          "source": "unordered_map",
+          "specifiers": [
+            "unordered_map"
+          ]
+        },
+        {
+          "source": "unordered_set",
+          "specifiers": [
+            "unordered_set"
+          ]
+        }
+      ],
+      "exports": [
+        "Stats",
+        "HookStats",
+        "WorldspaceStats"
+      ],
+      "totalLines": 88,
+      "hasStructuralAnalysis": true
+    },
+    "src/pch.h": {
+      "filePath": "src/pch.h",
+      "contentHash": "1126d80ba0da807c9b086a4e0515d5b38be13d2c2c83d6e93b32e3904ad70a89",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "RE/Skyrim.h",
+          "specifiers": [
+            "RE/Skyrim.h"
+          ]
+        },
+        {
+          "source": "SKSE/SKSE.h",
+          "specifiers": [
+            "SKSE/SKSE.h"
+          ]
+        },
+        {
+          "source": "REL/Relocation.h",
+          "specifiers": [
+            "REL/Relocation.h"
+          ]
+        },
+        {
+          "source": "spdlog/spdlog.h",
+          "specifiers": [
+            "spdlog/spdlog.h"
+          ]
+        },
+        {
+          "source": "spdlog/sinks/basic_file_sink.h",
+          "specifiers": [
+            "spdlog/sinks/basic_file_sink.h"
+          ]
+        },
+        {
+          "source": "spdlog/sinks/msvc_sink.h",
+          "specifiers": [
+            "spdlog/sinks/msvc_sink.h"
+          ]
+        },
+        {
+          "source": "spdlog/sinks/null_sink.h",
+          "specifiers": [
+            "spdlog/sinks/null_sink.h"
+          ]
+        },
+        {
+          "source": "algorithm",
+          "specifiers": [
+            "algorithm"
+          ]
+        },
+        {
+          "source": "cmath",
+          "specifiers": [
+            "cmath"
+          ]
+        },
+        {
+          "source": "cstdint",
+          "specifiers": [
+            "cstdint"
+          ]
+        },
+        {
+          "source": "filesystem",
+          "specifiers": [
+            "filesystem"
+          ]
+        },
+        {
+          "source": "format",
+          "specifiers": [
+            "format"
+          ]
+        },
+        {
+          "source": "functional",
+          "specifiers": [
+            "functional"
+          ]
+        },
+        {
+          "source": "memory",
+          "specifiers": [
+            "memory"
+          ]
+        },
+        {
+          "source": "optional",
+          "specifiers": [
+            "optional"
+          ]
+        },
+        {
+          "source": "string",
+          "specifiers": [
+            "string"
+          ]
+        },
+        {
+          "source": "string_view",
+          "specifiers": [
+            "string_view"
+          ]
+        },
+        {
+          "source": "unordered_map",
+          "specifiers": [
+            "unordered_map"
+          ]
+        },
+        {
+          "source": "unordered_set",
+          "specifiers": [
+            "unordered_set"
+          ]
+        },
+        {
+          "source": "vector",
+          "specifiers": [
+            "vector"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": true
+    },
+    "src/plugin.h": {
+      "filePath": "src/plugin.h",
+      "contentHash": "d627ce045958871975c92476e3a4d7b87c413b2b7c2e58069d2109915f5de105",
+      "functions": [],
+      "classes": [
+        {
+          "name": "PluginInfo",
+          "methods": [],
+          "properties": [
+            "NAME",
+            "AUTHOR",
+            "VERSION",
+            "DESCRIPTION",
+            "VERSION_MAJOR",
+            "VERSION_MINOR",
+            "VERSION_PATCH"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [],
+      "exports": [
+        "PluginInfo"
+      ],
+      "totalLines": 16,
+      "hasStructuralAnalysis": true
+    },
+    "src/utils.h": {
+      "filePath": "src/utils.h",
+      "contentHash": "7deabefcd1466eb36fdb1bec3057168ff66acdf63f992515a2bf0503588b9478",
+      "functions": [
+        {
+          "name": "IsMarkerBase",
+          "owner": "",
+          "params": [
+            "a_form"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "IsModExcludedByName",
+          "owner": "",
+          "params": [
+            "a_fileName"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "IsFormFromExcludedMod",
+          "owner": "",
+          "params": [
+            "a_form"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "IsOverriddenByLaterPlugin",
+          "owner": "",
+          "params": [
+            "a_form"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "IsHardcodedExcludedRef",
+          "owner": "",
+          "params": [
+            "a_ref"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "config.h",
+          "specifiers": [
+            "config.h"
+          ]
+        }
+      ],
+      "exports": [
+        "IsMarkerBase",
+        "IsModExcludedByName",
+        "IsFormFromExcludedMod",
+        "IsOverriddenByLaterPlugin",
+        "IsHardcodedExcludedRef"
+      ],
+      "totalLines": 80,
+      "hasStructuralAnalysis": true
+    },
+    "xmake.lua": {
+      "filePath": "xmake.lua",
+      "contentHash": "8d146c00ac59be79fc4870649e63f06ece6f5deb307ae96ca15530965d82e2b9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 91,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

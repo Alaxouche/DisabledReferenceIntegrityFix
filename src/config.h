@@ -25,6 +25,8 @@ namespace DisabledReferenceIntegrityFix
 		bool        iniFound          = false;
 		std::unordered_set<std::string> excludedMods;
 		std::unordered_set<uint32_t>    excludedForms;
+		// "Plugin.esp|0x123456" entries, resolved to runtime FormIDs at data-loaded.
+		std::vector<std::pair<std::string, uint32_t>> excludedPluginForms;
 		std::filesystem::path iniPath;
 		std::vector<std::string> parseWarnings;
 	};
@@ -32,6 +34,14 @@ namespace DisabledReferenceIntegrityFix
 	RuntimeConfig LoadRuntimeConfig();
 
 	void ApplyConfig(const RuntimeConfig& cfg);
+
+	// Resolves "Plugin.esp|0xLocalID" exclusions against the loaded plugin list.
+	// Must run once at kDataLoaded; before that, only raw FormID exclusions apply.
+	void ResolvePluginFormExclusions();
+
+	// Lock-free read of the exclusions resolved by ResolvePluginFormExclusions().
+	// Safe to call from the loading-thread hooks.
+	bool IsResolvedFormExcluded(uint32_t a_formID);
 }
 
 namespace DisabledReferenceIntegrityFix::Config
@@ -63,4 +73,6 @@ namespace DisabledReferenceIntegrityFix::Config
 	extern std::unordered_set<std::string> EXCLUDED_MODS;
 
 	extern std::unordered_set<uint32_t> EXCLUDED_FORMS;
+
+	extern std::vector<std::pair<std::string, uint32_t>> EXCLUDED_PLUGIN_FORMS;
 }

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "layer:entry",
+    "name": "Plugin Bootstrap & Entry",
+    "description": "The SKSEPlugin_Load entry point that sequences config load, logging setup, hook installation and messaging registration, plus the compile-time plugin metadata and the shared precompiled header every translation unit builds against.",
+    "nodeIds": [
+      "file:src/main.cpp",
+      "file:src/plugin.h",
+      "file:src/pch.h"
+    ]
+  },
+  {
+    "id": "layer:game-integration",
+    "name": "Game Integration",
+    "description": "The two engine-facing trigger paths: the TESObjectREFR::InitItemImpl / Load3D vtable hooks that normalize mis-placed disabled references during load, and the SKSE messaging handler plus TESCellFullyLoadedEvent sink that drive the fallback cell scan for already-loaded content.",
+    "nodeIds": [
+      "file:src/hooks.cpp",
+      "file:src/hooks.h",
+      "file:src/events.cpp",
+      "file:src/events.h"
+    ]
+  },
+  {
+    "id": "layer:core",
+    "name": "Core Patching Logic",
+    "description": "The reference and navmesh Z-correction engine: per-reference deleted/below-floor fixes, opposite player enable-state parent attachment, per-cell and all-loaded-cells sweeps, worldspace statistics structs, and the marker/exclusion/override predicate helpers that decide which references are safe to touch.",
+    "nodeIds": [
+      "file:src/patcher.cpp",
+      "file:src/patcher.h",
+      "file:src/utils.h"
+    ]
+  },
+  {
+    "id": "layer:configuration",
+    "name": "Configuration & Logging",
+    "description": "INI discovery and parsing into the RuntimeConfig struct, ApplyConfig propagation into the global Config namespace read across the plugin, the spdlog backend setup, and the shipped DisabledReferenceIntegrityFix.ini that supplies feature toggles and exclusion lists.",
+    "nodeIds": [
+      "file:src/config.cpp",
+      "file:src/config.h",
+      "file:src/logger.cpp",
+      "file:src/logger.h",
+      "config:DisabledReferenceIntegrityFix.ini"
+    ]
+  },
+  {
+    "id": "layer:build",
+    "name": "Build & Packaging",
+    "description": "The xmake build script wiring the commonlibsse-ng.plugin rule, SE/AE/VR runtime selection and post-install INI copy, the git submodule manifest pinning CommonLibSSE-NG / ClibUtil / xbyak, and the understand-anything tool metadata.",
+    "nodeIds": [
+      "config:xmake.lua",
+      "file:.gitmodules",
+      "config:.ua/config.json"
+    ]
+  },
+  {
+    "id": "layer:documentation",
+    "name": "Documentation",
+    "description": "Project-facing text: the README overview and build instructions, the release-by-release CHANGELOG, and the GPL-3.0 license with its linking-exception addendum permitting distribution alongside the proprietary Skyrim engine.",
+    "nodeIds": [
+      "document:README.md",
+      "document:CHANGELOG.md",
+      "document:LICENSE.txt",
+      "document:EXCEPTIONS.txt"
+    ]
+  }
+]

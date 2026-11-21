@@ -1,0 +1,17 @@
+{
+  "projectRoot": "d:/Code/projects/ZFloorPatcher",
+  "batchFiles": [
+    {"path": "CHANGELOG.md", "language": "markdown", "sizeLines": 90, "fileCategory": "docs"},
+    {"path": "DisabledReferenceIntegrityFix.ini", "language": "config", "sizeLines": 88, "fileCategory": "config"},
+    {"path": "EXCEPTIONS.txt", "language": "txt", "sizeLines": 36, "fileCategory": "docs"},
+    {"path": "LICENSE.txt", "language": "txt", "sizeLines": 674, "fileCategory": "docs"},
+    {"path": "README.md", "language": "markdown", "sizeLines": 50, "fileCategory": "docs"}
+  ],
+  "batchImportData": {
+    "CHANGELOG.md": [],
+    "DisabledReferenceIntegrityFix.ini": [],
+    "EXCEPTIONS.txt": [],
+    "LICENSE.txt": [],
+    "README.md": []
+  }
+}

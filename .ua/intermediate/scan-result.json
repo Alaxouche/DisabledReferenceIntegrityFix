@@ -1,0 +1,198 @@
+{
+  "name": "DisabledReferenceIntegrityFix",
+  "description": "A CommonLibSSE-NG SKSE64 plugin for Skyrim Special Edition (SE/AE/VR) that detects and corrects invalid or mis-placed disabled object references. It normalizes refs early through TESObjectREFR::InitItemImpl and Load3D hooks, with an event-based cell scan as a fallback for already-loaded content.",
+  "languages": ["cpp", "lua", "markdown"],
+  "frameworks": ["CommonLibSSE-NG"],
+  "files": [
+    {
+      "path": ".gitmodules",
+      "language": "unknown",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/config.json",
+      "language": "json",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 90,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "DisabledReferenceIntegrityFix.ini",
+      "language": "config",
+      "sizeLines": 88,
+      "fileCategory": "config"
+    },
+    {
+      "path": "EXCEPTIONS.txt",
+      "language": "txt",
+      "sizeLines": 36,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "LICENSE.txt",
+      "language": "txt",
+      "sizeLines": 674,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 50,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "src/config.cpp",
+      "language": "cpp",
+      "sizeLines": 218,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/config.h",
+      "language": "c",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/events.cpp",
+      "language": "cpp",
+      "sizeLines": 110,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/events.h",
+      "language": "c",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/hooks.cpp",
+      "language": "cpp",
+      "sizeLines": 229,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/hooks.h",
+      "language": "c",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/logger.cpp",
+      "language": "cpp",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/logger.h",
+      "language": "c",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/main.cpp",
+      "language": "cpp",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/patcher.cpp",
+      "language": "cpp",
+      "sizeLines": 486,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/patcher.h",
+      "language": "c",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/pch.h",
+      "language": "c",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/plugin.h",
+      "language": "c",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/utils.h",
+      "language": "c",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "xmake.lua",
+      "language": "lua",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    }
+  ],
+  "totalFiles": 22,
+  "filteredByIgnore": 3,
+  "estimatedComplexity": "small",
+  "importMap": {
+    ".gitmodules": [],
+    ".ua/config.json": [],
+    "CHANGELOG.md": [],
+    "DisabledReferenceIntegrityFix.ini": [],
+    "EXCEPTIONS.txt": [],
+    "LICENSE.txt": [],
+    "README.md": [],
+    "src/config.cpp": [
+      "src/config.h",
+      "src/pch.h"
+    ],
+    "src/config.h": [],
+    "src/events.cpp": [
+      "src/config.h",
+      "src/events.h",
+      "src/patcher.h",
+      "src/pch.h"
+    ],
+    "src/events.h": [],
+    "src/hooks.cpp": [
+      "src/config.h",
+      "src/hooks.h",
+      "src/patcher.h",
+      "src/pch.h",
+      "src/utils.h"
+    ],
+    "src/hooks.h": [],
+    "src/logger.cpp": [
+      "src/logger.h",
+      "src/pch.h"
+    ],
+    "src/logger.h": [],
+    "src/main.cpp": [
+      "src/config.h",
+      "src/events.h",
+      "src/hooks.h",
+      "src/logger.h",
+      "src/pch.h",
+      "src/plugin.h"
+    ],
+    "src/patcher.cpp": [
+      "src/config.h",
+      "src/patcher.h",
+      "src/pch.h",
+      "src/utils.h"
+    ],
+    "src/patcher.h": [],
+    "src/pch.h": [],
+    "src/plugin.h": [],
+    "src/utils.h": [
+      "src/config.h"
+    ],
+    "xmake.lua": []
+  }
+}

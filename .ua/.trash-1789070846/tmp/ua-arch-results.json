@@ -1,0 +1,232 @@
+{
+  "scriptCompleted": true,
+  "commonPrefix": "",
+  "directoryGroups": {
+    "src": [
+      "file:src/config.h",
+      "file:src/hooks.cpp",
+      "file:src/patcher.cpp",
+      "file:src/patcher.h",
+      "file:src/utils.h",
+      "file:src/config.cpp",
+      "file:src/logger.cpp",
+      "file:src/logger.h",
+      "file:src/pch.h",
+      "file:src/hooks.h",
+      "file:src/main.cpp",
+      "file:src/plugin.h",
+      "file:src/events.cpp",
+      "file:src/events.h"
+    ],
+    "(docs)": [
+      "document:CHANGELOG.md",
+      "document:EXCEPTIONS.txt",
+      "document:LICENSE.txt",
+      "document:README.md"
+    ],
+    "(build/config)": [
+      "config:DisabledReferenceIntegrityFix.ini",
+      "file:.gitmodules",
+      "config:xmake.lua"
+    ],
+    ".ua": [
+      "config:.ua/config.json"
+    ]
+  },
+  "nodeTypeGroups": {
+    "file": [
+      "file:src/config.h",
+      "file:src/hooks.cpp",
+      "file:src/patcher.cpp",
+      "file:src/patcher.h",
+      "file:src/utils.h",
+      "file:src/config.cpp",
+      "file:src/logger.cpp",
+      "file:src/logger.h",
+      "file:src/pch.h",
+      "file:src/hooks.h",
+      "file:src/main.cpp",
+      "file:src/plugin.h",
+      "file:src/events.cpp",
+      "file:src/events.h",
+      "file:.gitmodules"
+    ],
+    "document": [
+      "document:CHANGELOG.md",
+      "document:EXCEPTIONS.txt",
+      "document:LICENSE.txt",
+      "document:README.md"
+    ],
+    "config": [
+      "config:DisabledReferenceIntegrityFix.ini",
+      "config:.ua/config.json",
+      "config:xmake.lua"
+    ]
+  },
+  "crossCategoryEdges": [
+    {
+      "fromType": "config",
+      "toType": "file",
+      "edgeType": "configures",
+      "count": 3
+    },
+    {
+      "fromType": "document",
+      "toType": "config",
+      "edgeType": "documents",
+      "count": 1
+    },
+    {
+      "fromType": "document",
+      "toType": "document",
+      "edgeType": "related",
+      "count": 1
+    },
+    {
+      "fromType": "config",
+      "toType": "file",
+      "edgeType": "depends_on",
+      "count": 1
+    }
+  ],
+  "interGroupImports": [],
+  "intraGroupDensity": {
+    "src": {
+      "internalEdges": 24,
+      "totalEdges": 24,
+      "density": 1
+    },
+    "(docs)": {
+      "internalEdges": 0,
+      "totalEdges": 0,
+      "density": 0
+    },
+    "(build/config)": {
+      "internalEdges": 0,
+      "totalEdges": 0,
+      "density": 0
+    },
+    ".ua": {
+      "internalEdges": 0,
+      "totalEdges": 0,
+      "density": 0
+    }
+  },
+  "patternMatches": {
+    "src": "mixed",
+    "(docs)": "documentation",
+    "(build/config)": "config",
+    ".ua": "unknown"
+  },
+  "fileHints": {
+    "file:src/pch.h": "build",
+    "file:src/main.cpp": "entry",
+    "file:src/plugin.h": "entry",
+    "document:CHANGELOG.md": "documentation",
+    "config:DisabledReferenceIntegrityFix.ini": "config",
+    "document:EXCEPTIONS.txt": "documentation",
+    "document:LICENSE.txt": "documentation",
+    "document:README.md": "documentation",
+    "file:.gitmodules": "build",
+    "config:xmake.lua": "build"
+  },
+  "deploymentTopology": {
+    "hasDockerfile": false,
+    "hasCompose": false,
+    "hasK8s": false,
+    "hasTerraform": false,
+    "hasCI": false,
+    "hasBuildScript": true,
+    "infraFiles": [
+      ".gitmodules",
+      "xmake.lua"
+    ]
+  },
+  "dataPipeline": {
+    "schemaFiles": [],
+    "migrationFiles": [],
+    "dataModelFiles": [
+      "src/config.h",
+      "src/patcher.h"
+    ],
+    "apiHandlerFiles": [
+      "src/hooks.cpp",
+      "src/hooks.h",
+      "src/events.cpp",
+      "src/events.h"
+    ]
+  },
+  "docCoverage": {
+    "groupsWithDocs": 1,
+    "totalGroups": 4,
+    "coverageRatio": 0.25,
+    "undocumentedGroups": [
+      "src",
+      "(build/config)",
+      ".ua"
+    ]
+  },
+  "dependencyDirection": [],
+  "fileStats": {
+    "totalFileNodes": 22,
+    "filesPerGroup": {
+      "src": 14,
+      "(docs)": 4,
+      "(build/config)": 3,
+      ".ua": 1
+    },
+    "nodeTypeCounts": {
+      "file": 15,
+      "document": 4,
+      "config": 3
+    }
+  },
+  "fileFanIn": {
+    "file:src/config.h": 6,
+    "file:src/hooks.cpp": 0,
+    "file:src/patcher.cpp": 0,
+    "file:src/patcher.h": 3,
+    "file:src/utils.h": 2,
+    "file:src/config.cpp": 0,
+    "file:src/logger.cpp": 0,
+    "file:src/logger.h": 2,
+    "file:src/pch.h": 6,
+    "file:src/hooks.h": 2,
+    "file:src/main.cpp": 0,
+    "file:src/plugin.h": 1,
+    "file:src/events.cpp": 0,
+    "file:src/events.h": 2,
+    "document:CHANGELOG.md": 0,
+    "config:DisabledReferenceIntegrityFix.ini": 0,
+    "document:EXCEPTIONS.txt": 0,
+    "document:LICENSE.txt": 0,
+    "document:README.md": 0,
+    "file:.gitmodules": 0,
+    "config:.ua/config.json": 0,
+    "config:xmake.lua": 0
+  },
+  "fileFanOut": {
+    "file:src/config.h": 0,
+    "file:src/hooks.cpp": 5,
+    "file:src/patcher.cpp": 4,
+    "file:src/patcher.h": 0,
+    "file:src/utils.h": 1,
+    "file:src/config.cpp": 2,
+    "file:src/logger.cpp": 2,
+    "file:src/logger.h": 0,
+    "file:src/pch.h": 0,
+    "file:src/hooks.h": 0,
+    "file:src/main.cpp": 6,
+    "file:src/plugin.h": 0,
+    "file:src/events.cpp": 4,
+    "file:src/events.h": 0,
+    "document:CHANGELOG.md": 0,
+    "config:DisabledReferenceIntegrityFix.ini": 0,
+    "document:EXCEPTIONS.txt": 0,
+    "document:LICENSE.txt": 0,
+    "document:README.md": 0,
+    "file:.gitmodules": 0,
+    "config:.ua/config.json": 0,
+    "config:xmake.lua": 0
+  }
+}

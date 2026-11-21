@@ -1,8 +1,8 @@
 set_xmakever('3.0.1')
-includes('extern/commonlibsse-ng')
+includes(os.getenv('CLIBDT_COMMONLIB_SOURCE'))
 
 set_project('DisabledReferenceIntegrityFix')
-set_version('1.4.0')
+set_version((os.getenv('CLIBDT_PROJECT_VERSION') or '1.5.0'))
 set_license('GPL-3.0')
 
 set_languages('c++23')
@@ -49,7 +49,7 @@ target('DisabledReferenceIntegrityFix')
     add_rules('commonlibsse-ng.plugin', {
         name        = 'DisabledReferenceIntegrityFix',
         author      = 'Alaxouche',
-        description = 'No description provided.',
+        description = 'Fixes references incorrectly disabled, deleted or parked below the world floor.',
         runtime     = runtime,
         options = {
             address_library = true
@@ -88,3 +88,11 @@ target('DisabledReferenceIntegrityFix')
         add_defines('ENABLE_SKYRIM_SE')
         add_defines('ENABLE_SKYRIM_AE')
     end
+
+-- CLibDT6 path adapter: keep old CommonLib sources unchanged while avoiding MAX_PATH in generated PCH paths.
+target('commonlibsse-ng')
+    before_config(function(target)
+        local header = target:pcheaderfile('cxx')
+        if header then target:pcheaderfile_set('cxx', path.absolute(header)) end
+    end)
+target_end()

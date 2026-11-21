@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "name": "DisabledReferenceIntegrityFix",
+  "version": "1.5.0",
+  "author": "Alaxouche",
+  "description": "Fixes references incorrectly disabled, deleted or parked below the world floor.",
+  "libraries": {
+    "commonlib": {
+      "name": "commonlib",
+      "revision": "3d36d0aa1f147d359b50ee5277c3c800f1b67316",
+      "repository": "https://github.com/alandtse/CommonLibSSE-NG.git",
+      "adapter": "snapshot-3d36d0aa1f147d359b50ee5277c3c800f1b67316b5595993fc33817aadf2f900"
+    }
+  },
+  "created_at": 1795275125
+}
