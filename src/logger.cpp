@@ -53,3 +53,8 @@ void SetupLog(bool enableLogging, int logLevel)
 	if (!logPath.empty())
 		spdlog::info("[LOG] Writing to: {}", logPath);
 }
+
+void FlushLog()
+{
+	if (auto* log = spdlog::default_logger_raw()) log->flush();
+}

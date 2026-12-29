@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "DisabledReferenceIntegrityFix",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "author": "Alaxouche",
   "description": "Fixes references incorrectly disabled, deleted or parked below the world floor.",
   "libraries": {

@@ -13,6 +13,7 @@ namespace DisabledReferenceIntegrityFix
 		bool IsExcludedFast(RE::TESObjectREFR* a_ref)
 		{
 			if (!a_ref) return true;
+			if (a_ref->IsDynamicForm()) return true;  // created in play, has no plugin record
 			if (IsHardcodedExcludedRef(a_ref)) return true;
 
 			if (a_ref->GetFormType() == RE::FormType::ActorCharacter) return true;
@@ -24,9 +25,9 @@ namespace DisabledReferenceIntegrityFix
 
 			if (IsFormFromExcludedMod(a_ref)) return true;
 
-			if (IsFormIDExcluded(a_ref->GetFormID())) return true;
+			if (IsFormExcluded(a_ref)) return true;
 			if (const auto* base = a_ref->GetBaseObject()) {
-				if (IsFormIDExcluded(base->GetFormID())) return true;
+				if (IsFormExcluded(base)) return true;
 				if (IsFormFromExcludedMod(base)) return true;
 			}
 
@@ -39,15 +40,22 @@ namespace DisabledReferenceIntegrityFix
 			return a_cell->IsInteriorCell() ? PATCH_INTERIOR : PATCH_EXTERIOR;
 		}
 
-		// Flag-and-position-only test that every reference passes through before
-		// anything more expensive runs. In a typical session over 99% of the
-		// references the hooks see are neither disabled, deleted, nor parked at the
-		// floor, so they leave here without touching the extra-data list.
+		// Cheap test that every reference passes through before anything more
+		// expensive runs. In a typical session over 99% of the references the hooks
+		// see are neither disabled, deleted, nor parked at the floor, so they leave
+		// here without touching the extra-data list.
+		//
+		// A match on live state only counts if the plugin record agreed: Load3D also
+		// sees references that a script or physics moved, or that play deleted.
 		bool IsEarlyCandidate(const RE::TESObjectREFR* a_ref, const RE::TESObjectCELL* a_cell)
 		{
-			if (a_ref->IsInitiallyDisabled()) return true;
-			if (INCLUDE_DELETED && a_ref->IsDeleted()) return true;
-			return IsBelowFloorCandidate(a_cell, a_ref->GetPosition().z);
+			const auto id = a_ref->GetFormID();
+			// The engine wipes the extra data of deleted references, which blinds
+			// every safety exclusion, so no other rule may touch one.
+			if (a_ref->IsDeleted()) return INCLUDE_DELETED && HasRecordState(id, kRecordDeleted);
+			if (a_ref->IsInitiallyDisabled()) return HasRecordState(id, kRecordDisabled);
+			return IsBelowFloorCandidate(a_ref, a_cell, a_ref->GetPosition().z) &&
+			       HasRecordState(id, kRecordBelowFloor);
 		}
 
 		bool PrepareReferenceForEarlyLoad(RE::TESObjectREFR* a_ref, const char* a_tag, bool* a_touched = nullptr)
@@ -78,9 +86,9 @@ namespace DisabledReferenceIntegrityFix
 			auto* base = a_ref->GetBaseObject();
 
 			// IsExcludedFast already rejected persistent and quest-object refs.
-			if (a_ref->IsInitiallyDisabled()) {
+			if (!a_ref->IsDeleted() && a_ref->IsInitiallyDisabled()) {
 				if (!base || IsMarkerBase(base)) return false;
-				if (!IsOverriddenByLaterPlugin(a_ref)) {
+				if (!WasHiddenByMod(a_ref)) {
 					g_hook_stats.init_skipped_author_disabled.fetch_add(1, std::memory_order_relaxed);
 					return false;
 				}
@@ -99,10 +107,10 @@ namespace DisabledReferenceIntegrityFix
 				return false;
 			}
 
-			if (IsBelowFloorCandidate(cell, pos.z)) {
+			if (!a_ref->IsDeleted() && IsBelowFloorCandidate(a_ref, cell, pos.z)) {
 				if (!base || IsMarkerBase(base)) return false;
 				a_ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
-				NoteRecordDisabled(a_ref->GetFormID());
+				NoteRecordState(a_ref->GetFormID(), kRecordDisabled);
 				if (a_touched) {
 					*a_touched = true;
 				}
@@ -116,7 +124,7 @@ namespace DisabledReferenceIntegrityFix
 				if (!base || IsMarkerBase(base)) return false;
 				const float oldZ = pos.z;
 				a_ref->formFlags |= RE::TESObjectREFR::RecordFlags::kInitiallyDisabled;
-				NoteRecordDisabled(a_ref->GetFormID());
+				NoteRecordState(a_ref->GetFormID(), kRecordDisabled);
 				if (a_touched) {
 					*a_touched = true;
 				}
@@ -128,6 +136,30 @@ namespace DisabledReferenceIntegrityFix
 
 			return false;
 		}
+
+		// The engine loads a reference once per plugin that contains it, in load order.
+		// Only the defining plugin's record tells whether the author disabled it.
+		class TESObjectREFR_LoadHook
+		{
+		public:
+			static void Install()
+			{
+				REL::Relocation<std::uintptr_t> vtbl{ RE::VTABLE_TESObjectREFR[0] };
+				_Load = vtbl.write_vfunc(0x06, Thunk);
+			}
+
+		private:
+			static bool Thunk(RE::TESObjectREFR* a_this, RE::TESFile* a_file)
+			{
+				const bool loaded = _Load(a_this, a_file);
+				if (loaded && FIX_REFERENCES && a_this->IsInitiallyDisabled() && DefinesForm(a_file, a_this->GetFormID())) {
+					NoteRecordState(a_this->GetFormID(), kRecordAuthorDisabled);
+				}
+				return loaded;
+			}
+
+			static inline REL::Relocation<decltype(Thunk)> _Load;
+		};
 
 		class TESObjectREFR_Load3DHook
 		{
@@ -171,19 +203,37 @@ namespace DisabledReferenceIntegrityFix
 		private:
 			static void Thunk(RE::TESObjectREFR* a_this)
 			{
+				if (!a_this) {
+					_InitItemImpl(a_this);
+					return;
+				}
+
+				// Both read before the original runs. It returns at once on a form that
+				// is already initialized, whose state is then live rather than the
+				// record's, and it sets Deleted itself when the base object is deleted.
+				const bool firstInit       = !a_this->IsInitialized();
+				const bool deletedInRecord = a_this->IsDeleted();
+
 				_InitItemImpl(a_this);
 
-				if (!a_this || !EARLY_FIX_ON_LOAD3D || !FIX_REFERENCES) {
+				if (!EARLY_FIX_ON_LOAD3D || !FIX_REFERENCES) {
 					return;
 				}
 
 				g_hook_stats.init_seen.fetch_add(1, std::memory_order_relaxed);
 
-				// The flag read here is the plugin record's: the savegame's change
-				// forms (including script Disable() calls) are applied after
-				// InitItemImpl. The runtime pass relies on this to tell the two apart.
-				if (a_this->IsInitiallyDisabled()) {
-					NoteRecordDisabled(a_this->GetFormID());
+				if (!firstInit || a_this->IsDynamicForm()) return;
+
+				std::uint8_t state = 0;
+				if (deletedInRecord) {
+					state = kRecordDeleted;
+				} else if (a_this->IsInitiallyDisabled()) {
+					state = kRecordDisabled;
+				} else if (IsBelowFloorCandidate(a_this, a_this->GetParentCell(), a_this->GetPosition().z)) {
+					state = kRecordBelowFloor;
+				}
+				if (state) {
+					NoteRecordState(a_this->GetFormID(), state);
 				}
 
 				auto* cell = a_this->GetParentCell();
@@ -233,19 +283,20 @@ namespace DisabledReferenceIntegrityFix
 	{
 		if (!EARLY_FIX_ON_LOAD3D) {
 			if (ENABLE_LOGGING)
-				logger::info("[Disabled Reference Integrity Fix] Early Load3D hook disabled by config");
+				logger::info("[Disabled Reference Integrity Fix] Early hooks disabled by config");
 			return;
 		}
 
 		try {
+			TESObjectREFR_LoadHook::Install();
 			TESObjectREFR_InitItemImplHook::Install();
 			TESObjectREFR_Load3DHook::Install();
 			if (ENABLE_LOGGING)
-				logger::info("[Disabled Reference Integrity Fix] Early reference hooks installed (InitItemImpl + Load3D)");
+				logger::info("[Disabled Reference Integrity Fix] Early reference hooks installed (Load + InitItemImpl + Load3D)");
 		} catch (const std::exception& e) {
-			logger::error("[Disabled Reference Integrity Fix] Failed to install Load3D hook: {}", e.what());
+			logger::error("[Disabled Reference Integrity Fix] Failed to install the early hooks: {}", e.what());
 		} catch (...) {
-			logger::error("[Disabled Reference Integrity Fix] Failed to install Load3D hook: unknown exception");
+			logger::error("[Disabled Reference Integrity Fix] Failed to install the early hooks: unknown exception");
 		}
 	}
 }

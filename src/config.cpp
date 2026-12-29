@@ -1,9 +1,10 @@
 #include "pch.h"
 #include "config.h"
+#include "rules.h"
 
 #include <filesystem>
 #include <fstream>
-#include <cctype>
+#include <charconv>
 #include <string_view>
 #include <Windows.h>
 
@@ -18,7 +19,6 @@ namespace DisabledReferenceIntegrityFix::Config
 	bool     PATCH_INTERIOR        = true;
 	bool     AUTO_FIX_ON_CELL_LOAD = true;
 	bool     INCLUDE_DELETED       = false;
-	uint32_t MAX_REFS_PER_BATCH    = 0;
 	int      LOG_LEVEL             = 3;
 	std::unordered_set<std::string> EXCLUDED_MODS;
 	std::unordered_set<uint32_t>    EXCLUDED_FORMS;
@@ -56,27 +56,11 @@ namespace DisabledReferenceIntegrityFix
 			return s.substr(start, end - start + 1);
 		}
 
-		std::string ToLower(std::string_view s)
+		// Comments stripped, both ends trimmed.
+		std::string_view CleanLine(std::string_view line)
 		{
-			std::string result(s);
-			for (auto& ch : result)
-				ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-			return result;
-		}
-
-		bool ParseBool(std::string_view v)
-		{
-			if (v.empty()) return false;
-			const char c0 = static_cast<char>(std::tolower(static_cast<unsigned char>(v[0])));
-			if (c0 == '1' || c0 == 't' || c0 == 'y') return true;
-			if (c0 == 'o') {
-				if (v.size() >= 2) {
-					const char c1 = static_cast<char>(std::tolower(static_cast<unsigned char>(v[1])));
-					return c1 == 'n';
-				}
-				return false;
-			}
-			return false;
+			if (line.starts_with("\xEF\xBB\xBF")) line.remove_prefix(3);  // UTF-8 byte order mark
+			return TrimView(line.substr(0, line.find_first_of(";#")));
 		}
 	}
 
@@ -143,78 +127,64 @@ namespace DisabledReferenceIntegrityFix
 			}
 		};
 
-		while (std::getline(in, line)) {
-			if (auto p = line.find(';'); p != std::string::npos) line.resize(p);
-			if (auto p = line.find('#'); p != std::string::npos) line.resize(p);
+		const std::pair<std::string_view, bool*> switches[] = {
+			{ "enable_logging", &cfg.enableLogging },
+			{ "verbose_logging", &cfg.verboseLogging },
+			{ "fix_references", &cfg.fixReferences },
+			{ "fix_navmeshes", &cfg.fixNavmeshes },
+			{ "early_fix_on_load3d", &cfg.earlyFixOnLoad3D },
+			{ "auto_fix_on_cell_load", &cfg.autoFixOnCellLoad },
+			{ "patch_interior", &cfg.patchInterior },
+			{ "patch_exterior", &cfg.patchExterior },
+			{ "include_deleted_refs", &cfg.includeDeleted },
+		};
 
-			const std::string_view lineView = TrimView(line);
+		auto warn = [&](std::string text) { cfg.parseWarnings.push_back("[CONFIG] " + std::move(text)); };
+
+		while (std::getline(in, line)) {
+			const std::string_view lineView = CleanLine(line);
 			if (lineView.empty() || lineView.front() == '[') continue;
 
 			const auto eq = lineView.find('=');
-			if (eq == std::string_view::npos) continue;
+			if (eq == std::string_view::npos) {
+				warn(std::format("Line \"{}\" ignored: no '='", lineView));
+				continue;
+			}
 
-			const std::string key = ToLower(TrimView(lineView.substr(0, eq)));
+			const std::string key = Rules::ToLower(TrimView(lineView.substr(0, eq)));
 			const std::string_view val = TrimView(lineView.substr(eq + 1));
 
-			try {
-				if      (key == "enable_logging")        { cfg.enableLogging     = ParseBool(val); }
-				else if (key == "verbose_logging")       { cfg.verboseLogging    = ParseBool(val); }
-				else if (key == "fix_references")        { cfg.fixReferences     = ParseBool(val); }
-				else if (key == "fix_navmeshes")         { cfg.fixNavmeshes      = ParseBool(val); }
-				else if (key == "early_fix_on_load3d")   { cfg.earlyFixOnLoad3D  = ParseBool(val); }
-				else if (key == "auto_fix_on_cell_load") { cfg.autoFixOnCellLoad = ParseBool(val); }
-	
-				else if (key == "patch_interior")        { cfg.patchInterior     = ParseBool(val); }
-				else if (key == "patch_exterior")        { cfg.patchExterior     = ParseBool(val); }
-				else if (key == "include_deleted_refs")  { cfg.includeDeleted    = ParseBool(val); }
-				else if (key == "max_refs_per_batch")    { cfg.maxRefsPerBatch   = static_cast<uint32_t>(std::stoul(std::string(val))); }
-				else if (key == "log_level") {
-					cfg.logLevel = std::stoi(std::string(val));
-					cfg.logLevel = std::clamp(cfg.logLevel, 1, 5);
-				}
-				else if (key == "excludemod") {
-					ForEachCommaSeparated(val, [&](std::string_view token) {
-						cfg.excludedMods.insert(ToLower(token));
+			if (const auto it = std::ranges::find(switches, key, &std::pair<std::string_view, bool*>::first); it != std::end(switches)) {
+				if (const auto on = Rules::ParseBool(val)) *it->second = *on;
+				else warn(std::format("{} = \"{}\" is neither true nor false, {} is used", key, val, *it->second));
+			} else if (key == "log_level") {
+				int level = 0;
+				const auto result = std::from_chars(val.data(), val.data() + val.size(), level);
+				if (result.ec == std::errc{}) cfg.logLevel = level;
+				else warn(std::format("log_level = \"{}\" is not a number, {} is used", val, cfg.logLevel));
+			} else if (key == "excludemod") {
+				ForEachCommaSeparated(val, [&](std::string_view token) {
+					cfg.excludedMods.insert(Rules::ToLower(token));
+				});
+			} else if (key == "excludeform") {
+				// Commas always separate entries. "Plugin.esp|0x123" entries are
+				// kept whole (plugin names routinely contain " - "); plain FormID
+				// entries keep the legacy dash chaining.
+				ForEachCommaSeparated(val, [&](std::string_view entry) {
+					if (const auto bar = entry.find('|'); bar != std::string_view::npos) {
+						const std::string_view plugin = TrimView(entry.substr(0, bar));
+						const auto             id = Rules::ParseFormID(TrimView(entry.substr(bar + 1)));
+						if (plugin.empty() || !id) warn(std::format("excludeform entry \"{}\" ignored, expected Plugin.esp|ID", entry));
+						else cfg.excludedPluginForms.emplace_back(std::string(plugin), *id);
+						return;
+					}
+					ForEachFormToken(entry, [&](std::string_view token) {
+						if (const auto id = Rules::ParseFormID(token)) cfg.excludedForms.insert(*id);
+						else warn(std::format("excludeform entry \"{}\" ignored, not a FormID", token));
 					});
-				}
-				else if (key == "excludeform") {
-					auto parseRawID = [&](std::string_view token) {
-						try {
-							const uint32_t id = static_cast<uint32_t>(std::stoul(std::string(token), nullptr, 0));
-							cfg.excludedForms.insert(id);
-						} catch (const std::exception& e) {
-							cfg.parseWarnings.push_back(
-								std::format("[CONFIG] Malformed excludeform token \"{}\" ({})", token, e.what()));
-						}
-					};
-
-					// Commas always separate entries. "Plugin.esp|0x123" entries are
-					// kept whole (plugin names routinely contain " - "); plain FormID
-					// entries keep the legacy dash chaining.
-					ForEachCommaSeparated(val, [&](std::string_view entry) {
-						if (const auto bar = entry.find('|'); bar != std::string_view::npos) {
-							const std::string_view plugin = TrimView(entry.substr(0, bar));
-							const std::string_view idText = TrimView(entry.substr(bar + 1));
-							if (plugin.empty() || idText.empty()) {
-								cfg.parseWarnings.push_back(
-									std::format("[CONFIG] Malformed excludeform entry \"{}\" (expected Plugin.esp|0xID)", entry));
-								return;
-							}
-							try {
-								const uint32_t id = static_cast<uint32_t>(std::stoul(std::string(idText), nullptr, 16));
-								cfg.excludedPluginForms.emplace_back(std::string(plugin), id);
-							} catch (const std::exception& e) {
-								cfg.parseWarnings.push_back(
-									std::format("[CONFIG] Malformed excludeform entry \"{}\" ({})", entry, e.what()));
-							}
-							return;
-						}
-						ForEachFormToken(entry, parseRawID);
-					});
-				}
-			} catch (const std::exception& e) {
-				cfg.parseWarnings.push_back(
-					std::format("[CONFIG] Malformed INI value for key \"{}\" ({})", key, e.what()));
+				});
+			} else if (key != "max_refs_per_batch") {  // removed in 1.7.0, still in older INI files
+				warn(std::format("Unknown setting \"{}\" ignored", key));
 			}
 		}
 
@@ -235,54 +205,31 @@ namespace DisabledReferenceIntegrityFix
 		PATCH_INTERIOR        = cfg.patchInterior;
 		AUTO_FIX_ON_CELL_LOAD = cfg.autoFixOnCellLoad;
 		INCLUDE_DELETED       = cfg.includeDeleted;
-		MAX_REFS_PER_BATCH    = cfg.maxRefsPerBatch;
 		LOG_LEVEL             = cfg.logLevel;
 		EXCLUDED_MODS         = cfg.excludedMods;
 		EXCLUDED_FORMS        = cfg.excludedForms;
 		EXCLUDED_PLUGIN_FORMS = cfg.excludedPluginForms;
 	}
 
-	namespace
-	{
-		// Written once at kDataLoaded, then only read. The hooks run on loading
-		// threads, so readers check the release/acquire flag before touching the set.
-		std::unordered_set<uint32_t> g_resolvedExcludedForms;
-		std::atomic<bool>            g_resolvedExcludedReady{ false };
-	}
-
-	void ResolvePluginFormExclusions()
+	void LogExclusions()
 	{
 		using namespace Config;
-		if (g_resolvedExcludedReady.load(std::memory_order_acquire)) return;
-		if (EXCLUDED_PLUGIN_FORMS.empty()) return;
 
 		auto* dh = RE::TESDataHandler::GetSingleton();
-		if (!dh) {
-			logger::error("[CONFIG] TESDataHandler unavailable, plugin-qualified excludeform entries ignored");
-			return;
+		if (!dh) return;
+
+		const auto isLoaded = [&](std::string_view a_plugin) {
+			const auto* file = dh->LookupModByName(a_plugin);
+			return file && file->compileIndex != 0xFF;
+		};
+
+		for (const auto& plugin : EXCLUDED_MODS) {
+			if (isLoaded(plugin)) logger::info("[CONFIG] excludemod {} active", plugin);
+			else logger::warn("[CONFIG] excludemod {}: plugin not loaded, nothing to exclude", plugin);
 		}
-
-		for (const auto& [plugin, rawID] : EXCLUDED_PLUGIN_FORMS) {
-			// LookupFormID adds the local ID to the load-order prefix as-is, so strip
-			// any prefix the user copied from xEdit first.
-			const bool     isLight = dh->LookupLoadedLightModByName(plugin) != nullptr;
-			const uint32_t localID = rawID & (isLight ? 0x00000FFFu : 0x00FFFFFFu);
-			const auto     formID  = dh->LookupFormID(localID, plugin);
-			if (formID == 0) {
-				logger::warn("[CONFIG] excludeform {}|0x{:06X}: plugin not loaded, entry ignored", plugin, rawID);
-				continue;
-			}
-			g_resolvedExcludedForms.insert(formID);
-			if (ENABLE_LOGGING)
-				logger::info("[CONFIG] excludeform {}|0x{:06X} -> 0x{:08X}", plugin, localID, formID);
+		for (const auto& [plugin, id] : EXCLUDED_PLUGIN_FORMS) {
+			if (isLoaded(plugin)) logger::info("[CONFIG] excludeform {}|0x{:06X} active", plugin, id);
+			else logger::warn("[CONFIG] excludeform {}|0x{:06X}: plugin not loaded, nothing to exclude", plugin, id);
 		}
-
-		g_resolvedExcludedReady.store(true, std::memory_order_release);
-	}
-
-	bool IsResolvedFormExcluded(uint32_t a_formID)
-	{
-		if (!g_resolvedExcludedReady.load(std::memory_order_acquire)) return false;
-		return g_resolvedExcludedForms.contains(a_formID);
 	}
 }

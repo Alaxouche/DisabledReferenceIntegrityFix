@@ -1,5 +1,78 @@
 # Changelog
 
+## 1.7.0
+
+1.6.1 was never released: its changes are part of this version.
+
+### Fixed
+
+- **Endless loading screens with `auto_fix_on_cell_load = true`.** The cell-load
+  pass ran inside the engine's "cell fully loaded" event, which is sent from a
+  loading thread while the event's lock is held. `Disable()` could then wait for a
+  lock held by another loading thread that was itself waiting for that event, and
+  loading never finished. The event now only notes which cell loaded. The pass runs
+  right after on the main thread, and is skipped if the cell was unloaded meanwhile.
+- **Objects that their own author disabled are left alone.** Many mods place objects
+  that start disabled and are switched on later by a quest or a script. When a patch
+  edited such an object, for example to move it, the plugin concluded that the patch
+  had hidden it, sent it to -30000 and tied it to the player, so the quest could no
+  longer show it. The plugin now reads the state in the mod that adds the object,
+  and only acts when a later mod is the one that disabled it.
+- **`excludeform` reads IDs the way xEdit shows them.** An ID without `0x` that
+  starts with a zero, such as `0003F4BE`, was read as another number, so the wrong
+  object was excluded without any message. IDs are now always hexadecimal.
+- **`excludeform = Plugin.esp|ID` now works on every object.** 1.6.0 resolved these
+  entries after the early hook had already fixed those objects. They are now matched
+  by defining plugin and local ID.
+- **`excludemod` also covers objects of that mod that a patch edits.** The game often
+  does not list the original plugin among the files of an edited object, so the
+  exclusion missed it.
+- **Synthesis and Z-Floor patches no longer trigger false fixes.** Their overrides
+  do not count as "a mod hid this", and in interiors an object they clamped to
+  -30000 is no longer mistaken for a parked one.
+- **Objects that fell or were moved below the world are no longer disabled.** The
+  below-floor rule used the live position, and since 1.6.0 the resulting
+  `Disable()` is written into the save. It now needs the reference to load below the
+  floor, from its plugin or a Base Object Swapper transform. References created
+  during play are never touched.
+- **Deleted references:** only deletions from a plugin record can be recovered.
+  Picked-up items and script `Delete()` set the same flag and were undeleted when
+  `include_deleted_refs` was on. Deleted references also no longer go through the
+  other rules.
+- **The end of the log is no longer missing after a crash or a freeze.** The last
+  lines stayed in memory until a warning was written. The log is now saved after
+  each loading step and after each cell that needed a fix.
+- The log no longer claims that running a Z-Floor patch alongside is harmless or
+  equivalent.
+
+### Added
+
+- **The log reports mistakes in the INI:** unknown settings, values that are neither
+  true nor false (the default is then used, they used to count as false), invalid
+  IDs, and `excludemod` plugins that are not loaded.
+- An INI saved as UTF-8 with a byte order mark is read correctly.
+
+### Changed
+
+- The cell-load pass only examines references that are disabled, deleted or below
+  the floor, instead of taking a copy of every reference in the cell.
+- With `early_fix_on_load3d = false`, the below-floor rule only handles statics
+  and trees, because the original position of movable objects is then unknown.
+- `fix_navmeshes` and `include_deleted_refs` stay off and are now documented as
+  not recommended.
+- The xEdit script `Alax_FixInitDisabledRefs` skips references that are already
+  initially disabled in the plugin that defines them.
+
+### Removed
+
+- `max_refs_per_batch`. It left broken references in place until the cell loaded
+  again. The line can stay in an old INI, it is ignored.
+
+### Corrections to 1.6.0
+
+- The published 1.6.0 binaries were built before the log fix and the version
+  bump: they report 1.5.0 and still overwrite their log. 1.7.0 includes both.
+
 ## 1.6.0
 
 ### Fixed

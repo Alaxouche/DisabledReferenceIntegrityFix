@@ -2,7 +2,7 @@ set_xmakever('3.0.1')
 includes(os.getenv('CLIBDT_COMMONLIB_SOURCE'))
 
 set_project('DisabledReferenceIntegrityFix')
-set_version((os.getenv('CLIBDT_PROJECT_VERSION') or '1.5.0'))
+set_version((os.getenv('CLIBDT_PROJECT_VERSION') or '1.7.0'))
 set_license('GPL-3.0')
 
 set_languages('c++23')

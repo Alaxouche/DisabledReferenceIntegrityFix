@@ -20,12 +20,11 @@ namespace DisabledReferenceIntegrityFix
 		bool        patchInterior     = true;
 		bool        autoFixOnCellLoad = true;
 		bool        includeDeleted    = false;
-		uint32_t    maxRefsPerBatch   = 0;
 		int         logLevel          = 3;
 		bool        iniFound          = false;
 		std::unordered_set<std::string> excludedMods;
 		std::unordered_set<uint32_t>    excludedForms;
-		// "Plugin.esp|0x123456" entries, resolved to runtime FormIDs at data-loaded.
+		// "Plugin.esp|0x123456" entries, matched by defining plugin and local ID.
 		std::vector<std::pair<std::string, uint32_t>> excludedPluginForms;
 		std::filesystem::path iniPath;
 		std::vector<std::string> parseWarnings;
@@ -35,13 +34,9 @@ namespace DisabledReferenceIntegrityFix
 
 	void ApplyConfig(const RuntimeConfig& cfg);
 
-	// Resolves "Plugin.esp|0xLocalID" exclusions against the loaded plugin list.
-	// Must run once at kDataLoaded; before that, only raw FormID exclusions apply.
-	void ResolvePluginFormExclusions();
-
-	// Lock-free read of the exclusions resolved by ResolvePluginFormExclusions().
-	// Safe to call from the loading-thread hooks.
-	bool IsResolvedFormExcluded(uint32_t a_formID);
+	// Warns about excluded plugins that are not loaded, usually a typo.
+	// Diagnostic only: matching does not depend on it.
+	void LogExclusions();
 }
 
 namespace DisabledReferenceIntegrityFix::Config
@@ -65,8 +60,6 @@ namespace DisabledReferenceIntegrityFix::Config
 	extern bool AUTO_FIX_ON_CELL_LOAD;
 
 	extern bool INCLUDE_DELETED;
-
-	extern uint32_t MAX_REFS_PER_BATCH;
 
 	extern int LOG_LEVEL;
 

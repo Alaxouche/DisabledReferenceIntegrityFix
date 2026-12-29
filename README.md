@@ -50,6 +50,7 @@ Set environment variables to redirect build output:
 - **API**: SKSE64 Plugin Interface
 - **Build System**: XMake
 - **Load Path**:
+	- `TESObjectREFR::Load` notes which references their own author disabled.
 	- Early `TESObjectREFR::InitItemImpl` pre-normalization for refs still pre-live.
 	- Early `TESObjectREFR::Load3D` gate to block invalid refs before 3D load.
-	- Event-based cell scan as fallback for already loaded content.
+	- Cell pass on the main thread, after each cell load and after a save load, for what the hooks missed.

@@ -27,7 +27,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 			cfg.logLevel, cfg.verboseLogging);
 		logger::info("[CONFIG] FIX_REFERENCES={}, FIX_NAVMESHES={}",
 			cfg.fixReferences, cfg.fixNavmeshes);
-		logger::info("[CONFIG] EARLY_FIX_ON_LOAD3D={}, AUTO_FIX_ON_CELL_LOAD(fallback)={}, INCLUDE_DELETED={}",
+		logger::info("[CONFIG] EARLY_FIX_ON_LOAD3D={}, AUTO_FIX_ON_CELL_LOAD={}, INCLUDE_DELETED={}",
 			cfg.earlyFixOnLoad3D, cfg.autoFixOnCellLoad, cfg.includeDeleted);
 		logger::info("[CONFIG] PATCH_INTERIOR={}, PATCH_EXTERIOR={}",
 			cfg.patchInterior, cfg.patchExterior);
@@ -42,9 +42,6 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 	if (cfg.enableLogging) {
 		logger::info("Plugin: {} v{}", PluginInfo::NAME, PluginInfo::VERSION);
 		logger::info("Author: {}", PluginInfo::AUTHOR);
-		logger::info("Description: {}", PluginInfo::DESCRIPTION);
-		logger::info("");
-		logger::info("Attempting to register messaging interface...");
 	}
 
 	auto* messaging = SKSE::GetMessagingInterface();
@@ -53,18 +50,13 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 		return false;
 	}
 
-	if (cfg.enableLogging)
-		logger::info("OK - Messaging interface obtained");
-
 	if (!messaging->RegisterListener("SKSE", MessageHandler)) {
 		logger::critical("ERROR - Failed to register message handler! PLUGIN WILL NOT WORK");
 		return false;
 	}
 
-	if (cfg.enableLogging) {
-		logger::info("OK - Message handler registered successfully");
+	if (cfg.enableLogging)
 		logger::info("[Disabled Reference Integrity Fix] Loaded");
-	}
 
 	return true;
 }

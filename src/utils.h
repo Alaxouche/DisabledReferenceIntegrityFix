@@ -1,6 +1,7 @@
 #pragma once
 
 #include "config.h"
+#include "rules.h"
 
 namespace DisabledReferenceIntegrityFix
 {
@@ -8,7 +9,6 @@ namespace DisabledReferenceIntegrityFix
 	{
 		if (!a_form) return "<null>";
 		if (const auto* file = a_form->GetFile(-1)) return file->fileName;
-		if (const auto* file = a_form->GetFile(0))  return file->fileName;
 		return "<unknown>";
 	}
 
@@ -21,26 +21,52 @@ namespace DisabledReferenceIntegrityFix
 		return false;
 	}
 
-	inline bool IsModExcludedByName(std::string_view a_fileName)
+	// True when the plugin is the one that defines the form, judged by the FormID's
+	// load-order prefix. Also holds for the per-thread copies of a TESFile.
+	//
+	// Never use GetFile(0) for this: the engine often leaves the defining plugin out
+	// of sourceFiles, whose first entry is then an override like the others.
+	inline bool DefinesForm(const RE::TESFile* a_file, RE::FormID a_formID)
 	{
-		if (a_fileName.empty()) return false;
-		std::string lowerName(a_fileName);
-		for (auto& c : lowerName)
-			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-		return Config::EXCLUDED_MODS.contains(lowerName);
+		if (!a_file || a_file->compileIndex == 0xFF) return false;  // installed but not loaded
+		if ((a_formID >> 24) == 0xFE)
+			return a_file->IsLight() && a_file->smallFileCompileIndex == ((a_formID >> 12) & 0xFFF);
+		return !a_file->IsLight() && a_file->compileIndex == (a_formID >> 24);
 	}
 
+	// The configured exclusions with their plugin names resolved once. The list of
+	// plugins is complete before the first record loads, so this already works for
+	// the early hook. Names that are not installed are left out, see LogExclusions.
+	struct ResolvedExclusions
+	{
+		std::vector<const RE::TESFile*>                           mods;
+		std::vector<std::pair<const RE::TESFile*, std::uint32_t>> forms;
+
+		static const ResolvedExclusions& Get()
+		{
+			static const ResolvedExclusions resolved = [] {
+				ResolvedExclusions out;
+				if (auto* dh = RE::TESDataHandler::GetSingleton()) {
+					for (const auto& name : Config::EXCLUDED_MODS)
+						if (const auto* file = dh->LookupModByName(name)) out.mods.push_back(file);
+					for (const auto& [name, id] : Config::EXCLUDED_PLUGIN_FORMS)
+						if (const auto* file = dh->LookupModByName(name)) out.forms.emplace_back(file, id);
+				}
+				return out;
+			}();
+			return resolved;
+		}
+	};
+
+	// Matches the plugin that defines the form and the one whose version is in use.
 	inline bool IsFormFromExcludedMod(const RE::TESForm* a_form)
 	{
-		if (!a_form) return false;
-		if (Config::EXCLUDED_MODS.empty()) return false;
+		if (!a_form || Config::EXCLUDED_MODS.empty()) return false;
 		if (const auto* lastFile = a_form->GetFile(-1)) {
-			if (IsModExcludedByName(lastFile->fileName)) return true;
+			if (Config::EXCLUDED_MODS.contains(Rules::ToLower(lastFile->GetFilename()))) return true;
 		}
-		if (const auto* file0 = a_form->GetFile(0)) {
-			if (IsModExcludedByName(file0->fileName)) return true;
-		}
-		return false;
+		return std::ranges::any_of(ResolvedExclusions::Get().mods,
+			[&](const RE::TESFile* a_file) { return DefinesForm(a_file, a_form->GetFormID()); });
 	}
 
 	// Bethesda masters, Creation Club content and the Unofficial Patch.
@@ -53,9 +79,7 @@ namespace DisabledReferenceIntegrityFix
 	{
 		if (!a_file) return false;
 
-		std::string name(a_file->GetFilename());
-		for (auto& c : name)
-			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+		const auto name = Rules::ToLower(a_file->GetFilename());
 
 		static constexpr std::array<std::string_view, 9> kFiles{
 			"skyrim.esm"sv,
@@ -80,8 +104,8 @@ namespace DisabledReferenceIntegrityFix
 		return false;
 	}
 
-	// True when a plugin other than the one that first defined this record, and
-	// other than the official masters / Unofficial Patch, has overridden it.
+	// True when a plugin other than the one that defines this record, and other than
+	// the official masters, the Unofficial Patch and generated patches, overrides it.
 	//
 	// A reference nobody overrode still carries the enable state its own author
 	// gave it. An "initially disabled" reference with no enable parent is the
@@ -92,34 +116,50 @@ namespace DisabledReferenceIntegrityFix
 	// by a mod, and that is the case this plugin exists to normalize.
 	inline bool IsOverriddenByLaterPlugin(const RE::TESForm* a_form)
 	{
-		if (!a_form) return false;
-		const auto* array = a_form->sourceFiles.array;
-		if (!array || array->size() < 2) return false;
+		const auto* array = a_form ? a_form->sourceFiles.array : nullptr;
+		if (!array) return false;
 
-		for (std::uint32_t i = 1; i < array->size(); ++i) {
-			if (!IsOfficialOrUnofficialPatchFile((*array)[i])) return true;
+		for (const auto* file : *array) {
+			if (!file || DefinesForm(file, a_form->GetFormID())) continue;
+			if (IsOfficialOrUnofficialPatchFile(file)) continue;
+			if (Rules::IsGeneratedPatch(file->GetFilename())) continue;
+			return true;
 		}
 		return false;
 	}
 
-	// Interior cells have no worldspace floor. Mods legitimately build dungeons
-	// below Z = -30000 (a very long fall into a well, for instance), so "anything
-	// at or below -30000" would disable real, playable geometry there. In an
-	// interior we only treat the exact parking height used by "disable this
-	// object" edits as a mis-disabled reference. A missing cell is handled the
-	// conservative (interior) way.
-	constexpr float Z_INTERIOR_PARKING_TOLERANCE = 1.0f;
-
-	inline bool IsBelowFloorCandidate(const RE::TESObjectCELL* a_cell, float a_z)
+	inline bool HasGeneratedPatchOverride(const RE::TESForm* a_form)
 	{
-		if (!a_cell || a_cell->IsInteriorCell())
-			return std::fabs(a_z - Config::Z_FLOOR) <= Z_INTERIOR_PARKING_TOLERANCE;
-		return a_z <= Config::Z_FLOOR;
+		const auto* array = a_form ? a_form->sourceFiles.array : nullptr;
+		if (!array) return false;
+
+		for (const auto* file : *array) {
+			if (file && !DefinesForm(file, a_form->GetFormID()) && Rules::IsGeneratedPatch(file->GetFilename())) return true;
+		}
+		return false;
 	}
 
-	inline bool IsFormIDExcluded(RE::FormID a_formID)
+	// A missing cell is handled the conservative (interior) way.
+	inline bool IsBelowFloorCandidate(const RE::TESObjectREFR* a_ref, const RE::TESObjectCELL* a_cell, float a_z)
 	{
-		return Config::EXCLUDED_FORMS.contains(a_formID) || IsResolvedFormExcluded(a_formID);
+		const bool interior = !a_cell || a_cell->IsInteriorCell();
+		if (!Rules::IsBelowFloor(a_z, interior, false)) return false;
+		// The source-file walk only runs for the few references that match on height.
+		return Rules::IsBelowFloor(a_z, interior, interior && HasGeneratedPatchOverride(a_ref));
+	}
+
+	// "Plugin.esp|ID" matches on the defining plugin and the local ID. The load-order
+	// prefix in the configured ID is ignored.
+	inline bool IsFormExcluded(const RE::TESForm* a_form)
+	{
+		if (!a_form) return false;
+		const auto formID = a_form->GetFormID();
+		if (Config::EXCLUDED_FORMS.contains(formID)) return true;
+		if (Config::EXCLUDED_PLUGIN_FORMS.empty()) return false;
+
+		return std::ranges::any_of(ResolvedExclusions::Get().forms, [&](const auto& a_entry) {
+			return Rules::IsSameLocalID(formID, a_entry.second) && DefinesForm(a_entry.first, formID);
+		});
 	}
 
 	inline bool IsHardcodedExcludedRef(const RE::TESObjectREFR* a_ref)

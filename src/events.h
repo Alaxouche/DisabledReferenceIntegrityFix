@@ -13,8 +13,8 @@ namespace DisabledReferenceIntegrityFix
 		static CellFullyLoadedEventHandler* GetSingleton();
 	};
 
-	// Logs plugins that already fix the same records ahead of time (Z-Floor
-	// patches), since users regularly ask whether to keep both.
+	// Logs generated patches (Synthesis, Z-Floor). They overlap this plugin but
+	// are not equivalent to it.
 	void LogOverlappingPatches();
 
 	void MessageHandler(SKSE::MessagingInterface::Message* a_message);

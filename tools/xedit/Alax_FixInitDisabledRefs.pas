@@ -13,6 +13,8 @@
     - refs that are NEW in this plugin (not an override): an author-disabled ref
       with no enable parent is normally switched on later by a quest/script;
       pinning it to the player would strand it for good (see ONLY_OVERRIDES)
+    - refs that are already initially disabled in the plugin that defines them:
+      same reason, the override only carries the flag along
     - refs that already have an enable parent other than PlayerRef/opposite:
       intentional setup, never replaced (logged)
 
@@ -96,7 +98,7 @@ begin
   if not GetIsInitiallyDisabled(e) then Exit;
   if GetIsDeleted(e) then Exit;
   if SKIP_PERSISTENT and GetIsPersistent(e) then Exit;
-  if ONLY_OVERRIDES and IsMaster(e) then Exit;
+  if ONLY_OVERRIDES and GetIsInitiallyDisabled(MasterOrSelf(e)) then Exit;
   if SKIP_LINKED and ElementExists(e, 'XLKR') then Exit;
   if IsMarkerBase(e) then Exit;
 
